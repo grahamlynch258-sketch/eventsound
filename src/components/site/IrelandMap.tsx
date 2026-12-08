@@ -18,12 +18,12 @@ interface CityMarker {
 // City positions calculated from lat/lon using equirectangular projection
 // matching the Natural Earth 50m viewBox (0 0 457 600)
 const CITIES: CityMarker[] = [
-  { name: "Dublin", x: 381, y: 307, ledWallsPath: "/services/led-walls/dublin", conferenceAvPath: "/services/conference-av/dublin" },
-  { name: "Cork", x: 187, y: 507, ledWallsPath: "/services/led-walls/cork", conferenceAvPath: "/services/conference-av/cork" },
-  { name: "Galway", x: 136, y: 318, ledWallsPath: "/services/led-walls/galway", conferenceAvPath: "/services/conference-av/galway" },
-  { name: "Belfast", x: 409, y: 134, ledWallsPath: "/services/led-walls/belfast", conferenceAvPath: "/services/conference-av/belfast" },
-  { name: "Limerick", x: 173, y: 402, ledWallsPath: "/services/led-walls/limerick", conferenceAvPath: "/services/conference-av/limerick" },
-  { name: "Athlone", x: 234, y: 297, ledWallsPath: "/services/led-walls/athlone", conferenceAvPath: "/services/conference-av/athlone" },
+  { name: "Dublin", x: 381, y: 307, ledWallsPath: "/services/led-walls/dublin/", conferenceAvPath: "/services/conference-av/dublin/" },
+  { name: "Cork", x: 187, y: 507, ledWallsPath: "/services/led-walls/cork/", conferenceAvPath: "/services/conference-av/cork/" },
+  { name: "Galway", x: 136, y: 318, ledWallsPath: "/services/led-walls/galway/", conferenceAvPath: "/services/conference-av/galway/" },
+  { name: "Belfast", x: 409, y: 134, ledWallsPath: "/services/led-walls/belfast/", conferenceAvPath: "/services/conference-av/belfast/" },
+  { name: "Limerick", x: 173, y: 402, ledWallsPath: "/services/led-walls/limerick/", conferenceAvPath: "/services/conference-av/limerick/" },
+  { name: "Athlone", x: 234, y: 297, ledWallsPath: "/services/led-walls/athlone/", conferenceAvPath: "/services/conference-av/athlone/" },
 ];
 
 /**
@@ -91,7 +91,7 @@ export function IrelandMap({ service }: IrelandMapProps) {
               strokeLinejoin="round"
               onMouseMove={handleIslandHover}
               onMouseLeave={() => setTooltip(null)}
-              onClick={() => { window.location.href = "/contact"; }}
+              onClick={() => { window.location.href = "/contact/"; }}
             />
 
             {/* City markers */}

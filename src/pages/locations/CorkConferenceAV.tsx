@@ -24,7 +24,7 @@ const CorkConferenceAV = () => {
   ] });
 
   useSeo({
-    title: "Conference AV Services Cork | Event Sound & AV Hire | EventSound",
+    title: "Conference AV Services Cork | EventSound",
     description: "Conference AV hire in Cork. Sound, projection, LED screens & staging for corporate conferences, seminars & AGMs across Cork city & county. Get a free quote.",
     canonical: "https://eventsound.ie/services/conference-av/cork/",
     ogTitle: "Conference AV Services Cork | EventSound",
@@ -41,7 +41,7 @@ const CorkConferenceAV = () => {
       <Breadcrumb
         items={[
           { name: "Home", href: "/" },
-          { name: "Services", href: "/services" },
+          { name: "Services", href: "/services/" },
           { name: "Conference AV Hire", href: "/services/conference-av-hire/" },
           { name: "Cork" },
         ]}
@@ -66,7 +66,7 @@ const CorkConferenceAV = () => {
             We also provide display screens or projection for presentations, confidence monitors so speakers can see their slides without turning away from the audience, long-range presenter clickers for stage freedom, and livestreaming capability for hybrid events connecting in-person and remote delegates.
           </p>
           <p className="text-muted-foreground transition-transform duration-300 hover:scale-[1.04] cursor-default">
-            Every booking includes an on-site technician who manages equipment from setup through teardown, handles microphone transitions between speakers, monitors audio levels, and resolves any technical issues in real time.
+            Operated conference AV includes an on-site technician who manages equipment from setup through teardown, handles microphone transitions between speakers, monitors audio levels, and resolves any technical issues in real time.
           </p>
 
           <h2 className="text-2xl font-semibold transition-transform duration-300 hover:scale-[1.05] cursor-default">Conference AV for Cork's Pharma and Tech Sector</h2>
@@ -120,7 +120,7 @@ const CorkConferenceAV = () => {
           <div className="mt-12 text-center transition-transform duration-300 hover:scale-[1.04] cursor-default">
             <h3 className="text-xl font-semibold mb-2">Get a Quote for Conference AV in Cork</h3>
             <p className="text-muted-foreground mb-4 transition-transform duration-300 hover:scale-[1.04] cursor-default">From board meetings at The Imperial Hotel to national conferences at Rochestown Park, EventSound provides professional conference AV across Cork. Contact us with your event details for a quote within 24 hours.</p>
-            <Link to="/contact"><Button size="lg">Get a Quote</Button></Link>
+            <Link to="/contact/"><Button size="lg">Get a Quote</Button></Link>
           </div>
         </div>
       </div>

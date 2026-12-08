@@ -43,8 +43,8 @@ const BelfastLedWalls = () => {
       <Breadcrumb
         items={[
           { name: "Home", href: "/" },
-          { name: "Services", href: "/services" },
-          { name: "LED Video Walls", href: "/services/led-video-walls" },
+          { name: "Services", href: "/services/" },
+          { name: "LED Video Walls", href: "/services/led-video-walls/" },
           { name: "Belfast" },
         ]}
       />
@@ -104,7 +104,7 @@ const BelfastLedWalls = () => {
 
           <ScrollReveal>
             <p className="text-muted-foreground leading-relaxed max-w-3xl mx-auto">
-              Looking for conference AV services in Belfast? See our dedicated <Link to="/services/conference-av/belfast" className="text-accent hover:underline">Belfast Conference AV</Link> page for radio microphones, PA systems, front lighting, and on-site technician services. You can also explore our full <Link to="/services/led-video-walls" className="text-accent hover:underline">LED Video Walls</Link> service for Ireland-wide coverage.
+              Looking for conference AV services in Belfast? See our dedicated <Link to="/services/conference-av/belfast/" className="text-accent hover:underline">Belfast Conference AV</Link> page for radio microphones, PA systems, front lighting, and on-site technician services. You can also explore our full <Link to="/services/led-video-walls/" className="text-accent hover:underline">LED Video Walls</Link> service for Ireland-wide coverage.
             </p>
           </ScrollReveal>
 
@@ -130,7 +130,7 @@ const BelfastLedWalls = () => {
           <div className="mt-12 text-center transition-transform duration-300 hover:scale-[1.04] cursor-default">
             <h3 className="text-xl font-semibold mb-2">Get a Quote for LED Wall Hire in Belfast</h3>
             <p className="text-muted-foreground mb-4 transition-transform duration-300 hover:scale-[1.04] cursor-default">From LED walls at ICC Belfast to installations at the Titanic Exhibition Centre, EventSound delivers cross-border LED wall hire across Northern Ireland. Contact us with your event details for a quote within 24 hours.</p>
-            <Link to="/contact"><Button size="lg">Get a Quote</Button></Link>
+            <Link to="/contact/"><Button size="lg">Get a Quote</Button></Link>
           </div>
         </div>
       </div>

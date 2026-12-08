@@ -20,7 +20,7 @@ export default function CorporateAVHireDublin() {
         <p className="text-xl text-muted-foreground max-w-2xl mx-auto mb-8">
           EventSound provides complete AV solutions for corporate events in Dublin and across Ireland. Sound, LED walls, lighting, and experienced crew — all from one trusted production partner.
         </p>
-        <Link to="/contact"><Button size="lg" className="text-lg px-8 py-6">Get Your Free Quote →</Button></Link>
+        <Link to="/contact/"><Button size="lg" className="text-lg px-8 py-6">Get Your Free Quote →</Button></Link>
         <p className="text-sm text-muted-foreground mt-3">Response within 24 hours. No obligation.</p>
       </section>
 
@@ -85,7 +85,7 @@ export default function CorporateAVHireDublin() {
           <p className="text-lg text-muted-foreground max-w-xl mx-auto mb-8">
             Tell us your date, venue, and requirements. We'll come back with a clear recommendation and transparent quote — within 24 hours.
           </p>
-          <Link to="/contact"><Button size="lg" className="text-lg px-8 py-6">Get Your Free Quote →</Button></Link>
+          <Link to="/contact/"><Button size="lg" className="text-lg px-8 py-6">Get Your Free Quote →</Button></Link>
         </div>
       </section>
     </LandingShell>

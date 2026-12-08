@@ -35,7 +35,7 @@ export default function AdminCategories() {
   const [newCategory, setNewCategory] = useState({
     title: "",
     image_url: "",
-    link: "/contact",
+    link: "/contact/",
     sort_order: 0,
   });
 
@@ -103,7 +103,7 @@ export default function AdminCategories() {
         sort_order: (categories?.length || 0) + 1,
       });
       setIsCreating(false);
-      setNewCategory({ title: "", image_url: "", link: "/contact", sort_order: 0 });
+      setNewCategory({ title: "", image_url: "", link: "/contact/", sort_order: 0 });
       toast({ title: "Category created" });
     } catch (error) {
       toast({
@@ -226,7 +226,7 @@ export default function AdminCategories() {
                   variant="outline"
                   onClick={() => {
                     setIsCreating(false);
-                    setNewCategory({ title: "", image_url: "", link: "/contact", sort_order: 0 });
+                    setNewCategory({ title: "", image_url: "", link: "/contact/", sort_order: 0 });
                   }}
                 >
                   Cancel

@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useState, useEffect, useRef } from "react";
-import { Menu, X, ChevronDown, HelpCircle, Star, Mail, Images, BookOpen, Monitor, Volume2, Lightbulb, Theater, Clapperboard, Video, Wifi, LayoutGrid, Presentation, Music } from "lucide-react";
+import { Menu, X, ChevronDown, HelpCircle, Star, Mail, Images, BookOpen, Monitor, Volume2, Lightbulb, Theater, Clapperboard, Video, Wifi, LayoutGrid, Presentation, Music, Tv } from "lucide-react";
 
 const mainLinks = [
   { to: "/", label: "Home", end: true },
@@ -12,6 +12,7 @@ const mainLinks = [
 const servicesLinks = [
   { to: "/services/", label: "All Services", icon: LayoutGrid, description: "Overview of all our services" },
   { to: "/services/led-video-walls/", label: "LED Video Walls", icon: Monitor, description: "High-resolution LED displays" },
+  { to: "/services/led-screen-hire/", label: "LED Screen & TV Hire", icon: Tv, description: "43 to 98 inch screens on stands" },
   { to: "/services/sound-hire/", label: "Sound & PA Systems", icon: Volume2, description: "Sound hire with experienced engineers" },
   { to: "/services/av-production/", label: "AV Hire", icon: Volume2, description: "Sound, screens and crew for any event" },
   { to: "/services/lighting-design/", label: "Lighting Design", icon: Lightbulb, description: "Stage and architectural lighting" },

@@ -7,7 +7,7 @@ export function LandingShell({ children }: { children: React.ReactNode }) {
       <header className="border-b border-border/50 py-4">
         <div className="container mx-auto px-4 flex justify-between items-center">
           <Link to="/" className="text-xl font-bold">EventSound</Link>
-          <Link to="/contact" className="inline-flex items-center justify-center rounded-md bg-primary px-6 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors">
+          <Link to="/contact/" className="inline-flex items-center justify-center rounded-md bg-primary px-6 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors">
             Get a Quote
           </Link>
         </div>

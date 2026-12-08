@@ -94,6 +94,7 @@ const CaseStudyDetail = () => {
     image: caseStudy.og_image_url || caseStudy.featured_image_url,
     datePublished: caseStudy.published_at,
     dateModified: caseStudy.updated_at,
+    mainEntityOfPage: `https://eventsound.ie/case-studies/${caseStudy.slug}/`,
     author: {
       name: "EventSound AV Services",
       url: "https://eventsound.ie"
@@ -152,7 +153,7 @@ const CaseStudyDetail = () => {
 
       <article className="container mx-auto px-4 py-12">
         {/* Back Button */}
-        <Link to="/case-studies">
+        <Link to="/case-studies/">
           <Button variant="ghost" className="mb-6">
             <ArrowLeft className="w-4 h-4 mr-2" />
             Back to Case Studies
@@ -257,7 +258,7 @@ const CaseStudyDetail = () => {
             <p className="text-muted-foreground mb-6">
               Get in touch to discuss your event production needs.
             </p>
-            <Link to="/contact"><Button size="lg">Get a Quote</Button></Link>
+            <Link to="/contact/"><Button size="lg">Get a Quote</Button></Link>
           </div>
         </div>
 

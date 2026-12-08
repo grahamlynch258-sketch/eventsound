@@ -1,5 +1,6 @@
 import type { Handler } from "@netlify/functions";
 import nodemailer from "nodemailer";
+import { detectAiSource } from "../../src/lib/aiSource";
 
 const rateLimitStore = new Map<string, { count: number; resetTime: number }>();
 const RATE_LIMIT_WINDOW = 60 * 60 * 1000;
@@ -114,6 +115,9 @@ export const handler: Handler = async (event) => {
     const utmTerm = clean(attribution.utm_term);
     const gclid = clean(attribution.gclid);
     const msclkid = clean(attribution.msclkid);
+    // Worked out here from the referrer and UTM values, so the label does not
+    // depend on what the browser sent.
+    const aiSource = detectAiSource([referrer, firstReferrer], utmSource);
 
     const transporter = nodemailer.createTransport({
       host: process.env.SMTP_HOST,
@@ -127,12 +131,13 @@ export const handler: Handler = async (event) => {
       `<tr><td style="padding:8px;font-weight:bold;border-bottom:1px solid #eee;white-space:nowrap">${escapeHtml(label)}</td><td style="padding:8px;border-bottom:1px solid #eee;overflow-wrap:anywhere">${escapeHtml(value)}</td></tr>`;
 
     const eventDateDisplay = eventDateTbc ? "Not confirmed yet" : eventDate;
-    const rows = [
+    const rows: string[][] = [
       ["Name", name], ["Email", email], ["Phone", display(phone)], ["Company", display(company)],
       ["Preferred Response", display(contactPreference)], ["Event Type", eventType], ["Event Date", eventDateDisplay],
       ["Venue / Town", venue], ["Audience Size", display(audienceSize, "Not specified")],
       ["Services Needed", servicesNeeded], ["Budget Range", display(budgetRange, "Not confirmed")],
       ["Quote / Decision Deadline", display(decisionDeadline)], ["Stated Lead Source", display(leadSource, "Unknown")],
+      ...(aiSource ? [["AI source", aiSource]] : []),
       ["Form Context", formContext], ["Submitting Page", display(landingPage, "Unavailable")],
       ["Referrer", display(referrer, "Unavailable")], ["First Landing Page", display(firstLandingPage, "Unavailable")],
       ["First Referrer", display(firstReferrer, "Unavailable")], ["First Touch At", display(firstTouchAt, "Unavailable")],

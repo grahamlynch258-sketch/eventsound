@@ -24,7 +24,7 @@ const BelfastConferenceAV = () => {
   ] });
 
   useSeo({
-    title: "Conference AV Services Belfast | Event Sound & AV Hire | EventSound",
+    title: "Conference AV Services Belfast | EventSound",
     description: "Conference AV hire in Belfast. Sound, LED screens, confidence monitors & stage lighting for corporate conferences across Northern Ireland. Get a quote today.",
     canonical: "https://eventsound.ie/services/conference-av/belfast/",
     ogTitle: "Conference AV Services Belfast | EventSound",
@@ -41,7 +41,7 @@ const BelfastConferenceAV = () => {
       <Breadcrumb
         items={[
           { name: "Home", href: "/" },
-          { name: "Services", href: "/services" },
+          { name: "Services", href: "/services/" },
           { name: "Conference AV Hire", href: "/services/conference-av-hire/" },
           { name: "Belfast" },
         ]}
@@ -115,7 +115,7 @@ const BelfastConferenceAV = () => {
           <div className="mt-12 text-center transition-transform duration-300 hover:scale-[1.04] cursor-default">
             <h3 className="text-xl font-semibold mb-2">Get a Quote for Conference AV in Belfast</h3>
             <p className="text-muted-foreground mb-4 transition-transform duration-300 hover:scale-[1.04] cursor-default">From corporate meetings at city-centre hotels to international conferences at ICC Belfast, EventSound delivers cross-border conference AV across Northern Ireland. Contact us with your event details for a quote within 24 hours.</p>
-            <Link to="/contact"><Button size="lg">Get a Quote</Button></Link>
+            <Link to="/contact/"><Button size="lg">Get a Quote</Button></Link>
           </div>
         </div>
       </div>

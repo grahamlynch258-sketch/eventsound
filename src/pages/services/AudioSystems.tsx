@@ -1,5 +1,6 @@
 import { cdnImage } from "@/lib/imageCdn";
 import { PageShell } from "@/components/site/PageShell";
+import { RelatedGuides } from "@/components/site/RelatedGuides";
 import { QuickAnswer } from "@/components/site/QuickAnswer";
 import { quickAnswers } from "@/content/quickAnswers";
 import { PageHeader } from "@/components/site/PageHeader";
@@ -190,6 +191,8 @@ export default function AudioSystems() {
               ))}
             </StaggerContainer>
           </div>
+
+          <RelatedGuides route="/services/sound-hire" />
 
           <div className="mt-12 text-center">
             <h3 className="text-xl font-semibold mb-2">Need Sound for Your Event?</h3>

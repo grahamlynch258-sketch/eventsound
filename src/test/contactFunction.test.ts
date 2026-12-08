@@ -54,4 +54,37 @@ describe("contact function", () => {
     expect(message.html).toContain("&lt;script&gt;");
     expect(message.html).not.toContain("<script>");
   });
+
+  function enquiry(attribution: Record<string, string>) {
+    return {
+      httpMethod: "POST",
+      headers: { "x-forwarded-for": "203.0.113.43" },
+      body: JSON.stringify({
+        name: "Laura Test",
+        email: "laura@example.ie",
+        event_type: "Conference",
+        event_date_tbc: true,
+        venue: "Dublin",
+        services_needed: "Sound / PA Systems",
+        form_context: "Contact page",
+        message: "Conference for 120 people",
+        attribution,
+      }),
+    } as never;
+  }
+
+  it("adds an AI source line when the enquiry came from an AI assistant", async () => {
+    const result = await handler(enquiry({ referrer: "https://chatgpt.com/", utm_source: "chatgpt.com" }), {} as never, () => undefined) as { statusCode: number };
+    expect(result.statusCode).toBe(200);
+    const message = sendMail.mock.calls[0][0];
+    expect(message.text).toContain("AI source: ChatGPT");
+    expect(message.html).toContain("AI source");
+  });
+
+  it("leaves the AI source line out for other visits", async () => {
+    await handler(enquiry({ referrer: "https://www.google.com/", utm_source: "google" }), {} as never, () => undefined);
+    const message = sendMail.mock.calls[0][0];
+    expect(message.text).not.toContain("AI source");
+    expect(message.html).not.toContain("AI source");
+  });
 });

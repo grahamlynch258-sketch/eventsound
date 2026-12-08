@@ -1,5 +1,6 @@
 import { cdnImage } from "@/lib/imageCdn";
 import { PageShell } from "@/components/site/PageShell";
+import { RelatedGuides } from "@/components/site/RelatedGuides";
 import { PageHeader } from "@/components/site/PageHeader";
 import { useSeo } from "@/hooks/useSeo";
 import { Link } from "react-router-dom";
@@ -136,6 +137,8 @@ export default function VideoProduction() {
               ))}
             </StaggerContainer>
           </div>
+
+          <RelatedGuides route="/services/video-production" />
 
           <div className="mt-12 text-center transition-transform duration-300 hover:scale-[1.04] cursor-default">
             <h3 className="text-xl font-semibold mb-2">Need Video for Your Event?</h3>

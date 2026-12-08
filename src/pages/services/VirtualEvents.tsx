@@ -1,5 +1,6 @@
 import { cdnImage } from "@/lib/imageCdn";
 import { PageShell } from "@/components/site/PageShell";
+import { RelatedGuides } from "@/components/site/RelatedGuides";
 import { PageHeader } from "@/components/site/PageHeader";
 import { useSeo } from "@/hooks/useSeo";
 import { Link } from "react-router-dom";
@@ -59,7 +60,7 @@ export default function VirtualEvents() {
     <PageShell>
       <Breadcrumb items={[
         { name: "Home", href: "/" },
-        { name: "Services", href: "/services" },
+        { name: "Services", href: "/services/" },
         { name: "Virtual & Hybrid Events" }
       ]} />
       <PageHeader
@@ -135,10 +136,12 @@ export default function VirtualEvents() {
             </StaggerContainer>
           </div>
 
+          <RelatedGuides route="/services/virtual-events" />
+
           <div className="mt-12 text-center transition-transform duration-300 hover:scale-[1.04] cursor-default">
             <h3 className="text-xl font-semibold mb-2">Planning a Virtual or Hybrid Event?</h3>
             <p className="text-muted-foreground mb-4 transition-transform duration-300 hover:scale-[1.04] cursor-default">Tell us your event format and audience — we'll design a production plan and quote within 24 hours.</p>
-            <Link to="/contact"><Button size="lg">Get a Quote</Button></Link>
+            <Link to="/contact/"><Button size="lg">Get a Quote</Button></Link>
           </div>
         </div>
       </div>

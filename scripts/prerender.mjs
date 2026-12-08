@@ -78,15 +78,27 @@ function canonicalUrl(pathOrUrl) {
   return url.toString();
 }
 
-function buildArticleSchema({ headline, description, image, datePublished, dateModified, author, publisher, keywords, articleSection }) {
+// dateModified is never earlier than datePublished, and empty image or date
+// values are left out instead of being written as empty strings.
+function laterDate(published, modified) {
+  if (!modified) return undefined;
+  if (!published) return modified;
+  const p = Date.parse(published);
+  const m = Date.parse(modified);
+  return Number.isFinite(p) && Number.isFinite(m) && m < p ? published : modified;
+}
+
+function buildArticleSchema({ headline, description, image, datePublished, dateModified, author, publisher, keywords, articleSection, mainEntityOfPage }) {
+  const modified = laterDate(datePublished, dateModified);
   return {
     "@context": "https://schema.org",
     "@type": "Article",
     "headline": headline,
     "description": description,
-    "image": image,
-    "datePublished": datePublished,
-    ...(dateModified && { "dateModified": dateModified }),
+    ...(image && { "image": image }),
+    ...(datePublished && { "datePublished": datePublished }),
+    ...(modified && { "dateModified": modified }),
+    ...(mainEntityOfPage && { "mainEntityOfPage": { "@type": "WebPage", "@id": mainEntityOfPage } }),
     "author": {
       "@type": author.type ?? (author.url ? "Organization" : "Person"),
       "name": author.name,
@@ -141,7 +153,7 @@ const SERVICE_PAGE_SCHEMAS = {
       { question: "Can LED walls be used outdoors in Ireland?", answer: "Yes — our LED panels are rated for outdoor use and can handle Irish weather conditions including rain and wind. We use weatherproof cabinets and provide covered rigging solutions for outdoor festivals, concerts, and council events." },
       { question: "How far in advance should I book LED screen hire?", answer: "We recommend booking 4-6 weeks ahead for standard events and 2-3 months for large festivals or peak season (May-September). However, we can often accommodate shorter notice depending on availability." },
       { question: "What content can be displayed on LED video walls?", answer: "Anything — live camera feeds, pre-recorded video, presentations, social media walls, sponsor logos, and live event graphics. We provide full content playback and can help with content formatting to ensure it looks perfect on screen." },
-      { question: "Do you provide operators with the LED screens?", answer: "Yes, all our LED wall hire packages include experienced technicians for setup, operation throughout your event, and breakdown. You never need to worry about the technical side." },
+      { question: "Do you provide operators with the LED screens?", answer: "Yes. Operated LED wall hire includes experienced technicians for setup, operation throughout your event, and breakdown. Panels can also be hired dry, without a technician. Tell us which you need and we will quote it." },
       { question: "What is the difference between LED walls and projection screens?", answer: "LED walls are significantly brighter, work in daylight conditions, and offer superior image quality. Projection screens are affected by ambient light and are generally only suitable for darker indoor venues. For most events in Ireland, LED walls deliver a far better audience experience." },
     ],
     service: { name: "LED Video Wall Hire", description: "Professional LED video wall hire for conferences, concerts, festivals and corporate events across Ireland. Custom configurations from 7m² to 100m²+.", serviceType: "LED Screen Rental", url: "https://eventsound.ie/services/led-video-walls" },
@@ -156,7 +168,7 @@ const SERVICE_PAGE_SCHEMAS = {
     faqs: [
       { question: "What types of event lighting do you provide?", answer: "We provide stage lighting, uplighting, wash lighting, moving heads, follow spots, architectural lighting, LED festoon, and custom mood lighting. Our inventory covers everything from intimate corporate dinners to large outdoor festival stages." },
       { question: "Can you light outdoor events and festivals?", answer: "Absolutely. We have weatherproof fixtures and extensive experience lighting outdoor stages, festival grounds, and open-air venues across Ireland. All our outdoor setups include appropriate power distribution and safety measures." },
-      { question: "Do you provide a lighting designer for my event?", answer: "Yes — every lighting hire includes an experienced lighting technician who will program and operate the rig throughout your event. For larger productions, we provide a dedicated lighting designer who works with you on the creative vision." },
+      { question: "Do you provide a lighting designer for my event?", answer: "Yes — operated lighting hire includes an experienced lighting technician who will program and operate the rig throughout your event. Lighting can also be delivered and collected without a technician. For larger productions, we provide a dedicated lighting designer who works with you on the creative vision." },
       { question: "How does lighting design affect the audience experience?", answer: "Lighting sets the mood, directs attention, and creates atmosphere. Good lighting design can transform a plain venue into an immersive experience, improve video and photography quality, and keep audiences engaged throughout the event." },
       { question: "How early do you need to set up stage lighting?", answer: "Typically 4-8 hours before the event for a standard corporate or conference setup. Festival stages and complex productions may require a full day. We always coordinate load-in schedules with your venue and other suppliers." },
       { question: "Can you match lighting to our brand colours?", answer: "Yes — LED fixtures can be programmed to any colour. We regularly match lighting to corporate brand guidelines, event themes, and sponsor requirements. Just share your brand colours, and we will programme them into the rig." },
@@ -241,7 +253,7 @@ const SERVICE_PAGE_SCHEMAS = {
     faqs: [
       { question: "What does AV production include?", answer: "AV production covers all audio and visual technical elements for your event — PA systems, microphones, mixing desks, projection, LED screens, playback systems, and technical crew. We provide everything needed to ensure your event sounds and looks professional." },
       { question: "What size PA system do I need?", answer: "PA sizing depends on your venue and audience. A boardroom needs a small column speaker, a conference for 200 needs a medium line array, and an outdoor event for 2,000+ needs a large concert PA. We always recommend the right system based on a venue assessment." },
-      { question: "Do you provide sound engineers?", answer: "Yes — all our AV packages include experienced sound engineers who manage the audio throughout your event. For larger events, we provide separate FOH (front of house) and monitor engineers." },
+      { question: "Do you provide sound engineers?", answer: "Yes — operated AV hire includes experienced sound engineers who manage the audio throughout your event. For larger events, we provide separate FOH (front of house) and monitor engineers." },
       { question: "Can you handle presentations and playback?", answer: "Yes — we manage all presentation playback including PowerPoint, Keynote, video playback, and confidence monitors for speakers. We test all presentations before the event starts to avoid any issues during your programme." },
       { question: "What happens during a site visit?", answer: "We assess the venue layout, power availability, rigging points, load-in access, and acoustics. This ensures we specify the right equipment and plan the setup efficiently. Site visits are free for all confirmed bookings." },
       { question: "Do you carry backup equipment?", answer: "Yes — we carry backup for all critical equipment including spare microphones, cables, laptops, and switching systems. Our technicians are trained to swap faulty equipment within minutes so your event is never disrupted." },
@@ -273,13 +285,14 @@ const SERVICE_PAGE_SCHEMAS = {
 
   '/services/conference-av-hire': {
     faqs: [
-      { question: "What AV equipment do I need for a corporate conference?", answer: "A standard conference setup includes a PA system with wireless microphones, an LED screen or projector for presentations, confidence monitors for speakers, stage lighting, and a dedicated technician. Larger events may also need cameras, breakout room AV and hybrid streaming." },
+      { question: "What AV equipment do I need for a corporate conference?", answer: "A standard conference setup includes a PA system with wireless microphones, an LED screen or projector for presentations, confidence monitors for speakers, stage lighting, and a dedicated technician. For larger events, add IMAG cameras, breakout room audio, and hybrid streaming." },
       { question: "Can you provide conference sound and lighting as one package?", answer: "Yes. We plan conference sound, stage and camera lighting, presentation screens and technical crew as one system. This keeps the equipment, setup schedule and show operation under one production plan." },
+      { question: "Do you provide AV for multi-room conferences?", answer: "Yes. We regularly set up AV across multiple rooms for conferences with breakout sessions, plenary halls, and networking areas. Each room gets its own PA, display, and technician, with centralised content management." },
+      { question: "Can you live stream my conference?", answer: "Yes. We provide full hybrid event production including multi-camera switching, branded stream graphics, and audience interaction tools. We stream to platforms including Zoom, Teams, YouTube, Vimeo, and custom platforms." },
       { question: "How far in advance should I book conference AV?", answer: "For large conferences with 200 or more delegates, we recommend four to six weeks minimum. Smaller meetings can often be turned around in one to two weeks, but earlier is always better — especially during peak conference season from September to November." },
-      { question: "Do you provide technicians or just equipment?", answer: "Every booking includes on-site technicians. We don't do dry hire for conferences — your event is too important to leave to someone unfamiliar with the equipment." },
-      { question: "Can you work with our venue's in-house AV?", answer: "Yes. We regularly integrate with venue-installed systems. We'll do a site visit to assess what's already in place and fill the gaps." },
-      { question: "What conference AV equipment do you provide?", answer: "Our conference AV equipment includes lectern and wireless microphones, LED video walls, projection systems, confidence monitors, autocue, live streaming rigs, breakout room AV systems, stage lighting, and full audio systems — all with experienced operators." },
       { question: "How much does conference AV hire cost?", answer: "Conference AV pricing depends on the number of rooms, event duration, equipment, rehearsal time and crew. Send the venue, delegate numbers and running order and we will return an itemised recommendation rather than a generic equipment list." },
+      { question: "Should I use the venue's in-house AV or bring in my own supplier?", answer: "Ask the venue early whether outside suppliers are allowed, and about access times, power and rigging. Either way, you can talk to us before deciding. We hire full conference AV and our quotes are all-inclusive: equipment, delivery, installation, on-site operation and breakdown, with no hidden fees. Site visits are free for confirmed bookings." },
+      { question: "Can you work with the venue's existing sound and lighting?", answer: "Yes. We regularly integrate with house rigs in venues nationwide, so you can use what the venue already has and hire only what is missing. Tell us the venue and what is installed, and we will recommend the equipment to add around it." },
     ],
     service: { name: "Conference AV Hire and Production", description: "Conference AV hire and production across Ireland. Conference sound and lighting, LED screens, wireless microphones, streaming and technical crew for corporate events.", serviceType: "Conference AV Hire", url: "https://eventsound.ie/services/conference-av-hire/" },
     breadcrumb: [
@@ -310,7 +323,7 @@ const SERVICE_PAGE_SCHEMAS = {
     faqs: [
       { question: "What sound equipment do you provide for musicals?", answer: "We provide complete sound systems including wireless microphone rigs (Shure and Sennheiser), body-worn transmitters, headset and lavalier microphones, monitor speakers, front-of-house PA systems, and mixing desks. We carry enough wireless channels to cover large cast productions." },
       { question: "Can you provide lighting for a school or community musical?", answer: "Yes. We regularly supply lighting for school musicals, amateur dramatics, and community theatre productions across Ireland. We provide moving heads, wash lights, follow spots, and a lighting desk — or supplement your venue's existing rig." },
-      { question: "Do you provide operators or is it dry hire only?", answer: "Every hire includes experienced sound and lighting technicians as standard. Our operators attend your tech rehearsal, programme cues, and operate the desk for every performance. Dry hire is available for venues with their own crew." },
+      { question: "Do you provide operators or is it dry hire only?", answer: "Operated hire includes experienced sound and lighting technicians as standard. Our operators attend your tech rehearsal, programme cues, and operate the desk for every performance. Dry hire, without a technician, is available for venues with their own crew." },
       { question: "How many wireless microphones can you provide?", answer: "We carry large-scale wireless systems supporting 30+ simultaneous channels, covering even the largest cast productions. Each performer gets their own body-worn transmitter with a headset microphone, plus spare units for every show." },
       { question: "Can you work with our existing venue equipment?", answer: "Absolutely. We regularly integrate with house rigs in theatres, community halls, and school auditoriums across Ireland. We do a site visit to assess what's installed, then bring additional equipment to fill any gaps." },
       { question: "How far in advance should we book for a musical production?", answer: "We recommend booking 6 to 8 weeks before your production opens. For peak season (October to December, panto season) and large-scale productions, booking 3 months ahead is advisable." },
@@ -331,7 +344,7 @@ const SERVICE_PAGE_SCHEMAS = {
 const SERVICE_PAGE_INTROS = {
   '/services/led-video-walls': [
     "EventSound provides modular LED video wall hire for conferences, concerts, festivals, corporate events, and outdoor screenings across Ireland. Whether you search for video wall hire, video wall rental or LED screen hire, it's the same modular panel system — we stock Absen and Unilumin LED panels with screen sizes from 7m² for conference presentations to 100m²+ for large-scale outdoor stages.",
-    "Indoor LED walls are the standard for corporate conferences, awards nights, AGMs, product launches, and exhibitions where ambient light or room layout make projection impractical. Outdoor LED walls are weather-rated with high-brightness output visible in direct sunlight. Every video wall hire includes delivery, installation, content management, a dedicated on-site operator, and full breakdown.",
+    "Indoor LED walls are the standard for corporate conferences, awards nights, AGMs, product launches, and exhibitions where ambient light or room layout make projection impractical. Outdoor LED walls are weather-rated with high-brightness output visible in direct sunlight. Operated video wall hire includes delivery, installation, content management, a dedicated on-site operator, and full breakdown. Panels can also be hired dry, without an operator.",
   ],
   '/services/led-screen-hire': [
     "Individual LED screen and TV monitor hire for corporate events, conferences, exhibitions, and trade shows across Ireland. Screens from 43 inches to 98 inches on freestanding floor stands, table mounts, or wall-mount brackets — ideal for boardroom presentations, breakout rooms, registration areas, sponsor branding, and digital signage.",
@@ -347,7 +360,7 @@ const SERVICE_PAGE_INTROS = {
   ],
   '/services/av-production': [
     "Professional audio visual equipment hire for conferences, meetings, seminars, and corporate events in Dublin and across Ireland. Complete AV packages include PA systems, microphones, mixing desks, screens, stage monitors, and experienced technical crew.",
-    "All equipment is professional-grade and maintained to broadcast standards. Every AV hire includes delivery, setup, testing, operation, and breakdown — available as individual equipment hire or full-service AV production with a dedicated crew.",
+    "All equipment is professional-grade and maintained to broadcast standards. Operated AV hire includes delivery, setup, testing, operation, and breakdown — available as individual equipment hire or full-service AV production with a dedicated crew.",
   ],
   '/services/sound-hire': [
     "Professional sound hire and PA system hire for conferences, corporate events, concerts, festivals and public events in Dublin and across Ireland. Packages include speakers, digital mixing, wireless microphones, stage monitors and an experienced sound engineer.",
@@ -355,7 +368,7 @@ const SERVICE_PAGE_INTROS = {
   ],
   '/services/lighting-design': [
     "Event lighting hire and design for conferences, award ceremonies, gala dinners, concerts, festivals, and corporate events across Ireland. Our inventory includes intelligent moving-head fixtures, LED uplighting, architectural lighting, gobo projection, pin spots, and stage wash lighting.",
-    "Lighting design is tailored to each event — from subtle corporate ambience to full concert-grade show lighting — and every hire includes programming, setup, and operation by experienced lighting technicians.",
+    "Lighting design is tailored to each event — from subtle corporate ambience to full concert-grade show lighting — and operated lighting hire includes programming, setup, and operation by experienced lighting technicians.",
   ],
   '/services/video-production': [
     "Event video production, multi-camera filming, and live streaming for conferences, concerts, and corporate events across Ireland. We provide IMAG (image magnification) for large audiences, speaker recording, live vision mixing, and post-event highlight videos.",
@@ -367,7 +380,7 @@ const SERVICE_PAGE_INTROS = {
   ],
   '/services/conference-av-hire': [
     "Conference AV hire and technical production for corporate conferences, seminars, AGMs and awards across Ireland. One experienced team plans the sound, screens, presentation systems, stage lighting and crew around the venue and running order.",
-    "Choose a single-room package, multi-room conference equipment hire or full conference production with LED, sound, lighting, cameras, recording and streaming. Every package includes experienced on-site technicians.",
+    "Choose a single-room package, multi-room conference equipment hire or full conference production with LED, sound, lighting, cameras, recording and streaming. Operated conference packages include experienced on-site technicians.",
   ],
   '/services/musical-theatre': [
     "Professional sound, lighting, staging, and LED video wall hire for musicals, drama, and theatre productions across Ireland. We supply wireless microphone rigs supporting 30+ simultaneous channels, front-of-house PA, monitors, stage lighting, and experienced operators.",
@@ -375,14 +388,48 @@ const SERVICE_PAGE_INTROS = {
   ],
 };
 
-// Internal links to supporting articles that are already published. Keep this
-// deliberately explicit so the first-pass static HTML never links to a draft
-// or future-scheduled article.
-const SERVICE_PAGE_GUIDES = {
-  '/services/led-video-walls': '<section aria-labelledby="guide-heading"><h2 id="guide-heading">LED screen or LED wall?</h2><p>Our <a href="/blog/led-screen-or-led-wall/">LED screen versus LED wall guide</a> explains when a single commercial display is enough and when a modular video wall is the better fit.</p></section>',
-  '/services/av-production': '<section aria-labelledby="guide-heading"><h2 id="guide-heading">Prepare a clearer AV brief</h2><p>Use our <a href="/blog/conference-av-technical-brief/">conference AV technical brief</a> to gather the room, presenter, content and rehearsal details needed for an accurate quote.</p></section>',
-  '/services/conference-av-hire': '<section aria-labelledby="guide-heading"><h2 id="guide-heading">Plan the technical brief first</h2><p>Use our <a href="/blog/conference-av-technical-brief/">conference AV planning brief</a> before requesting prices.</p></section>',
+// Internal links to supporting articles that are already published. The list
+// for each page is read from src/content/relatedGuides.json, the same file the
+// React pages use, so the first-pass static HTML never links to a draft or
+// future-scheduled article and never drifts from the live page.
+const RELATED_GUIDES = JSON.parse(
+  fs.readFileSync(path.join(__dirname, '..', 'src', 'content', 'relatedGuides.json'), 'utf-8')
+);
+
+const CITY_LINK_GROUPS = {
+  '/services/led-video-walls': {
+    heading: 'Find LED wall hire near you',
+    label: (city) => `LED wall hire in ${city}`,
+    base: '/services/led-walls/',
+  },
+  '/services/conference-av-hire': {
+    heading: 'Conference AV by city',
+    label: (city) => `Conference AV hire in ${city}`,
+    base: '/services/conference-av/',
+  },
 };
+const CITY_LINK_CITIES = ['Dublin', 'Cork', 'Galway', 'Belfast', 'Limerick', 'Athlone'];
+
+function buildServicePageGuides(routePath) {
+  const parts = [];
+  const slugs = RELATED_GUIDES.byRoute[routePath] || [];
+  if (slugs.length) {
+    parts.push(
+      `<section aria-labelledby="guide-heading"><h2 id="guide-heading">Guides</h2><ul>${slugs
+        .map(slug => `<li><a href="/blog/${slug}/">${escapeHtml(RELATED_GUIDES.guides[slug])}</a></li>`)
+        .join('')}</ul></section>`
+    );
+  }
+  const cities = CITY_LINK_GROUPS[routePath];
+  if (cities) {
+    parts.push(
+      `<section aria-labelledby="city-links-heading"><h2 id="city-links-heading">${cities.heading}</h2><ul>${CITY_LINK_CITIES
+        .map(city => `<li><a href="${cities.base}${city.toLowerCase()}/">${cities.label(city)}</a></li>`)
+        .join('')}</ul></section>`
+    );
+  }
+  return parts.join('');
+}
 
 // ── Location pages: schema data + FAQ extraction from the page source ────────
 // FAQs are extracted from each page component's `const faqs = [...]` array at
@@ -451,12 +498,19 @@ function escapeHtml(s) {
     .replace(/"/g, '&quot;');
 }
 
+// Set (or add) a <meta> tag's content. `value` must already be HTML-escaped.
+function setMetaContent(html, attr, key, value) {
+  const re = new RegExp(`(<meta\\s[^>]*?${attr}="${key}"[^>]*?\\scontent=")[^"]*"`);
+  if (re.test(html)) return html.replace(re, (_m, head) => `${head}${value}"`);
+  return html.replace('</head>', () => `  <meta ${attr}="${key}" content="${value}">\n</head>`);
+}
+
 const SHELL_HEADER = `<header class="sticky top-0 z-[100] border-b transition-all duration-300 border-transparent bg-background/60 backdrop-blur-sm">\
 <div class="container flex h-16 items-center justify-between gap-6">\
 <a href="/" class="font-serif text-xl font-semibold tracking-tight text-foreground">Event<span class="text-accent"> Sound</span></a>\
 <nav class="hidden items-center gap-6 lg:flex" aria-label="Primary"></nav>\
 <div class="flex items-center gap-3">\
-<a href="/contact" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-3 hidden lg:inline-flex font-semibold shadow-gold">Get a Quote</a>\
+<a href="/contact/" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-3 hidden lg:inline-flex font-semibold shadow-gold">Get a Quote</a>\
 </div>\
 </div>\
 </header>`;
@@ -539,12 +593,12 @@ const SHELL_FOOTER = `<footer class="border-t border-border/50 mt-16"><div class
  * Build the crawlable static body shell for a route.
  * React's createRoot().render() replaces this synchronously on mount.
  */
-function buildBodyShell({ h1, breadcrumb, intros, faqs, bodyHtml = '', ctaHref = '/contact' }) {
+function buildBodyShell({ h1, breadcrumb, intros, faqs, bodyHtml = '', ctaHref = '/contact/' }) {
   const crumbHtml = breadcrumb && breadcrumb.length
     ? `<nav aria-label="Breadcrumb" class="text-sm text-muted-foreground mb-6">${breadcrumb
         .map((c, i) => (i === breadcrumb.length - 1
           ? `<span>${escapeHtml(c.name)}</span>`
-          : `<a href="${new URL(c.url, 'https://eventsound.ie').pathname}" class="hover:text-foreground">${escapeHtml(c.name)}</a> <span aria-hidden="true">/</span> `))
+          : `<a href="${new URL(c.url, 'https://eventsound.ie').pathname.replace(/\/?$/, '/')}" class="hover:text-foreground">${escapeHtml(c.name)}</a> <span aria-hidden="true">/</span> `))
         .join('')}</nav>`
     : '';
 
@@ -577,7 +631,7 @@ ${SHELL_FOOTER}\
 const FAQ_PAGE_QUESTIONS = [
   { question: "What areas do you serve?", answer: "We're based in Drogheda, Co. Louth, and serve clients nationwide. We regularly work at venues throughout Ireland." },
   { question: "How far in advance should I book?", answer: "We recommend booking as early as possible, especially for peak season (September-December). However, we can often accommodate last-minute requests depending on availability." },
-  { question: "Do you provide setup and breakdown?", answer: "Yes, all our services include professional setup, operation during your event, and breakdown. Our experienced crew ensures everything runs smoothly." },
+  { question: "Do you provide setup and breakdown?", answer: "Yes. Operated hire includes professional setup, operation during your event, and breakdown by our crew. Equipment can also be hired without a technician, delivered and collected." },
   { question: "What size events do you cater for?", answer: "We handle events of all sizes, from intimate corporate meetings to large-scale conferences and concerts with thousands of attendees." },
   { question: "Do you offer site visits before the event?", answer: "Yes, we recommend site visits for larger events to ensure optimal equipment placement and technical planning." },
   { question: "What payment terms do you offer?", answer: "We typically require a deposit to secure your booking, with the balance due before or on the day of your event. We can discuss payment plans for larger productions." },
@@ -656,9 +710,10 @@ function getSchemasForRoute(routePath, caseStudyData) {
     return [buildArticleSchema({
       headline: caseStudyData.title,
       description: caseStudyData.excerpt || caseStudyData.meta_description || '',
-      image: caseStudyData.og_image_url || caseStudyData.featured_image_url || '',
-      datePublished: caseStudyData.published_at || '',
+      image: caseStudyData.og_image_url || caseStudyData.featured_image_url || undefined,
+      datePublished: caseStudyData.published_at || undefined,
       dateModified: caseStudyData.updated_at || undefined,
+      mainEntityOfPage: `https://eventsound.ie${routePath}/`,
       author: { name: "EventSound AV Services", url: "https://eventsound.ie" },
       publisher: { name: "EventSound AV Services", logo: "https://eventsound.ie/Brand/logo_transparent.png" },
       keywords: cleanKeywords(caseStudyData.tags),
@@ -675,8 +730,9 @@ function getSchemasForRoute(routePath, caseStudyData) {
         headline: post.title,
         description: post.excerpt || post.meta_description || '',
         image: post.og_image_url || post.featured_image_url || 'https://eventsound.ie/Brand/logo_1920x1080.png',
-        datePublished: post.published_at || '',
+        datePublished: post.published_at || undefined,
         dateModified: post.updated_at || undefined,
+        mainEntityOfPage: `https://eventsound.ie/blog/${post.slug}/`,
         author: {
           name: post.author || 'EventSound',
           url: 'https://eventsound.ie',
@@ -704,25 +760,25 @@ function getSchemasForRoute(routePath, caseStudyData) {
 
 const ROUTES = [
   { path: '/', title: 'EventSound | AV Hire & Event Production Ireland', description: 'Professional AV hire and event production across Ireland. Sound systems, LED video walls, conference AV, staging and lighting with an experienced technical crew.' },
-  { path: '/about', title: 'About EventSound | 35+ Years of Event Production in Ireland', description: 'EventSound has been delivering professional event production across Ireland for over 35 years. Meet the team behind Ireland\u2019s trusted AV hire and event production company.' },
+  { path: '/about', title: 'About EventSound | 35+ Years of Event Production in Ireland', description: 'EventSound — over 35 years of event production experience in Ireland. Meet the team behind your LED walls, sound, lighting & staging. Based in Drogheda, Co. Louth.' },
   { path: '/services', title: 'Our Services | Sound, Lighting, Staging, LED & Video | EventSound', description: 'Everything EventSound supplies for events across Ireland: LED video walls, sound and PA, lighting, staging, conference AV, video and live streaming. Setup and operator included.' },
   { path: '/services/led-video-walls', title: 'LED Video Wall Hire Ireland | Indoor & Outdoor Screens', description: 'Indoor and outdoor LED video wall hire across Ireland and Dublin for conferences, corporate events, concerts and theatre. Installation and operator included.' },
   { path: '/services/lighting-design', title: 'Event Lighting Hire Dublin | Corporate & Stage Lighting', description: 'Event lighting design and hire for corporate events, conferences, stages and concerts in Dublin and across Ireland. Programming and operator included.' },
   { path: '/services/event-production', title: 'Event Production Company Ireland | Corporate & Live Events', description: 'Event production services for conferences, exhibitions, corporate events, festivals and live shows across Ireland. Sound, LED, lighting, staging and crew.' },
   { path: '/services/staging-pipe-drape', title: 'Stage Hire Ireland & Dublin | Indoor & Outdoor Stages', description: 'Indoor, outdoor and mobile stage hire across Ireland and Dublin. Modular stages, pipe and drape, delivery, installation and safety planning included.' },
   { path: '/services/video-production', title: 'Event Video Production Ireland | Multi-Camera & Streaming', description: 'Multi-camera event video production, IMAG, recording and live streaming for conferences, concerts and corporate events across Ireland. Crew included.' },
-  { path: '/services/virtual-events', title: 'Hybrid Event Production Ireland | Live Streaming & Virtual Events | EventSound', description: 'Hybrid event production across Ireland. Combine in-person and virtual audiences with multi-camera streaming, remote speaker integration, and broadcast-quality AV.' },
+  { path: '/services/virtual-events', title: 'Hybrid Event Production Ireland | Live Streaming & Virtual Events | EventSound', description: 'Virtual & hybrid event production in Ireland. Professional live streaming, multi-camera switching, branded graphics & remote audience engagement. Full technical management.' },
   { path: '/services/av-production', title: 'AV Hire Dublin & Ireland | Sound, Screens & Crew', description: 'AV hire for conferences, corporate events and exhibitions in Dublin and across Ireland. Sound, screens, lighting, setup, operators and technical crew included.' },
   { path: '/services/sound-hire', title: 'Sound Hire Dublin | PA System Hire Ireland', description: 'Sound and PA system hire for conferences, corporate events, bands and outdoor events in Dublin and across Ireland. Equipment, setup and engineer included.' },
   { path: '/services/conference-av-hire', h1: 'Conference AV Hire and Production in Ireland', title: 'Conference AV Hire Ireland | Sound, Screens, Lighting & Crew', description: 'Conference AV hire and production across Ireland. Sound, wireless microphones, LED screens, lighting, streaming and experienced technical crew.' },
   { path: '/services/led-screen-hire', title: 'LED Screen Hire Ireland | TV Screen & Monitor Rental for Events | EventSound', description: 'Professional LED screen and TV hire for conferences, exhibitions, and corporate events across Ireland. Screen rental from 43" to 98". Delivery, setup, and on-site support included. Get a free quote.' },
   { path: '/services/musical-theatre', title: 'Theatre Production Hire Ireland | Sound, Lighting & LED', description: 'Sound, wireless microphones, lighting, staging and LED video wall hire for musicals, drama and theatre productions across Ireland, with experienced operators.' },
-  { path: '/contact', title: 'Contact EventSound | Get a Quote for AV Hire Ireland', description: 'Contact EventSound for a free consultation and quote. Professional AV hire, sound, lighting, LED screens, and staging across Ireland. Fast response guaranteed.' },
-  { path: '/faq', title: 'FAQ | Event Production & AV Hire Questions | EventSound', description: 'Frequently asked questions about EventSound event production services, AV hire, pricing, and event planning in Ireland.' },
-  { path: '/gallery', title: 'Event Gallery | Our Work | EventSound', description: 'Browse our portfolio of event production work across Ireland. LED video walls, lighting design, staging, and AV setups for conferences, concerts, and corporate events.' },
-  { path: '/reviews', title: 'Client Reviews | EventSound Event Production Ireland', description: 'Read what our clients say about EventSound event production services. Trusted by organisations across Ireland for AV hire and event production.' },
-  { path: '/health-and-safety', title: 'Health & Safety | EventSound Event Production', description: 'EventSound health and safety policies for event production. Fully insured, risk assessed, and compliant with Irish regulations.' },
-  { path: '/case-studies', title: 'Case Studies | Event Production Projects | EventSound', description: 'Explore our event production case studies. Real projects showcasing LED video walls, sound systems, lighting, and staging across Ireland.' },
+  { path: '/contact', title: 'Contact EventSound | Get a Quote for AV Hire Ireland', description: 'Contact EventSound for AV hire & event production in Ireland. Request a free quote for LED walls, PA systems, conference AV, lighting & staging. Response within 24 hours.' },
+  { path: '/faq', title: 'FAQ | EventSound Event Production Ireland', description: 'Frequently asked questions about EventSound\'s AV hire & event production services. Pricing, equipment, coverage areas, booking process & more. Get answers.' },
+  { path: '/gallery', title: 'Event Production Portfolio | EventSound Ireland', description: 'Photos from EventSound events across Ireland. LED video walls, stage lighting, PA systems & staging at conferences, concerts, festivals & corporate events.' },
+  { path: '/reviews', title: 'Client Reviews | EventSound Event Production Ireland', description: 'What our clients say about EventSound. Read reviews from corporate clients, agencies & event organisers across Ireland. Trusted AV hire & event production.' },
+  { path: '/health-and-safety', title: 'Health & Safety | EventSound Event Production Ireland', description: 'EventSound\'s commitment to health & safety. TUV-certified staging, European-manufactured equipment, full public liability insurance & trained technical crew.' },
+  { path: '/case-studies', title: 'Case Studies | EventSound Event Production Ireland', description: 'EventSound case studies — real events, real results. See our LED wall, conference AV, staging & lighting work at venues across Ireland. View our portfolio.' },
   // Location pages — LED Walls
   { path: '/services/led-walls/dublin', title: 'LED Wall Hire Dublin | LED Screen Rental for Events | EventSound', description: 'LED video wall hire in Dublin. Unilumin & Absen panels for conferences, awards, exhibitions & corporate events. CCD, Croke Park & Dublin venues served. Get a quote.' },
   { path: '/services/led-walls/cork', title: 'LED Wall Hire Cork | LED Screen Rental for Events | EventSound', description: 'LED video wall hire in Cork. Indoor & outdoor LED screens for conferences, exhibitions & events across Cork city & county. Delivery & setup included. Get a quote.' },
@@ -731,11 +787,11 @@ const ROUTES = [
   { path: '/services/led-walls/limerick', title: 'LED Wall Hire Limerick | LED Screen Rental for Events | EventSound', description: 'LED video wall hire in Limerick. LED screens for conferences, corporate events & exhibitions across the mid-west. Indoor & outdoor. Full delivery & setup included.' },
   { path: '/services/led-walls/athlone', title: 'LED Wall Hire Athlone | LED Screen Rental Midlands Ireland | EventSound', description: 'LED video wall hire in Athlone. LED screens for conferences, corporate events & exhibitions in the midlands. Central Ireland location. Delivery & setup included.' },
   // Location pages — Conference AV
-  { path: '/services/conference-av/dublin', title: 'Conference AV Services Dublin | Event Sound & AV Hire | EventSound', description: 'Conference AV hire in Dublin. PA systems, LED screens, confidence monitors, lighting & live streaming for corporate conferences & seminars. Same-day quotes available.' },
-  { path: '/services/conference-av/cork', title: 'Conference AV Services Cork | Event Sound & AV Hire | EventSound', description: 'Conference AV hire in Cork. Sound, projection, LED screens & staging for corporate conferences, seminars & AGMs across Cork city & county. Get a free quote.' },
-  { path: '/services/conference-av/galway', title: 'Conference AV Services Galway | Event Sound & AV Hire | EventSound', description: 'Conference AV hire in Galway. PA systems, LED screens & lighting for corporate conferences & events across the west of Ireland. Full technician support included.' },
-  { path: '/services/conference-av/belfast', title: 'Conference AV Services Belfast | Event Sound & AV Hire | EventSound', description: 'Conference AV hire in Belfast. Sound, LED screens, confidence monitors & stage lighting for corporate conferences across Northern Ireland. Get a quote today.' },
-  { path: '/services/conference-av/limerick', title: 'Conference AV Services Limerick | Event Sound & AV Hire | EventSound', description: 'Conference AV hire in Limerick. PA systems, projection, LED screens & staging for corporate conferences & seminars in the mid-west. Full setup & operator included.' },
+  { path: '/services/conference-av/dublin', title: 'Conference AV Services Dublin | EventSound', description: 'Conference AV hire in Dublin. PA systems, LED screens, confidence monitors, lighting & live streaming for corporate conferences & seminars. Quotes within 24 hours.' },
+  { path: '/services/conference-av/cork', title: 'Conference AV Services Cork | EventSound', description: 'Conference AV hire in Cork. Sound, projection, LED screens & staging for corporate conferences, seminars & AGMs across Cork city & county. Get a free quote.' },
+  { path: '/services/conference-av/galway', title: 'Conference AV Services Galway | EventSound', description: 'Conference AV hire in Galway. PA systems, LED screens & lighting for corporate conferences & events across the west of Ireland. Full technician support included.' },
+  { path: '/services/conference-av/belfast', title: 'Conference AV Services Belfast | EventSound', description: 'Conference AV hire in Belfast. Sound, LED screens, confidence monitors & stage lighting for corporate conferences across Northern Ireland. Get a quote today.' },
+  { path: '/services/conference-av/limerick', title: 'Conference AV Services Limerick | EventSound', description: 'Conference AV hire in Limerick. PA systems, projection, LED screens & staging for corporate conferences & seminars in the mid-west. Full setup & operator included.' },
   { path: '/services/conference-av/athlone', title: 'Conference AV Services Athlone | AV Hire Midlands Ireland | EventSound', description: 'Conference AV hire in Athlone. Sound, screens & lighting for corporate conferences & events in the midlands. Central Ireland. Delivery & technician included.' },
   { path: '/blog', title: 'Event Production Blog | EventSound Ireland', description: 'Practical advice on AV production, LED video walls, lighting, staging and live events from EventSound.' },
 ];
@@ -932,7 +988,7 @@ const HOMEPAGE_SHELL = `<div class="min-h-screen bg-background text-foreground">
 <a href="/" class="font-serif text-xl font-semibold tracking-tight text-foreground">Event<span class="text-accent"> Sound</span></a>\
 <nav class="hidden items-center gap-6 lg:flex" aria-label="Primary"></nav>\
 <div class="flex items-center gap-3">\
-<a href="/contact" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-3 hidden lg:inline-flex font-semibold shadow-gold">Get a Quote</a>\
+<a href="/contact/" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-3 hidden lg:inline-flex font-semibold shadow-gold">Get a Quote</a>\
 </div>\
 </div>\
 </header>\
@@ -947,10 +1003,10 @@ const HOMEPAGE_SHELL = `<div class="min-h-screen bg-background text-foreground">
 <h1 class="text-4xl md:text-6xl font-bold tracking-tight max-w-3xl leading-tight mx-auto">Audio Visual Hire &amp; Event Production Ireland</h1>\
 <p class="mt-6 text-lg text-muted-foreground max-w-2xl leading-relaxed mx-auto">From corporate conferences and product launches to festivals and gala dinners, EventSound is your trusted event production partner across Ireland. Our services include LED video wall hire, professional sound system rental, intelligent stage lighting, custom staging, and live streaming — all installed and operated by our experienced technical crew. Based in Drogheda, Co. Louth, and serving clients nationwide, we work alongside event managers, agencies, and venues as a reliable production partner, handling events of every scale with proven equipment and transparent pricing.</p>\
 <div class="mt-8 flex flex-wrap gap-4 justify-center">\
-<a href="/contact" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors bg-primary text-primary-foreground hover:bg-primary/90 h-11 px-8">\
+<a href="/contact/" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors bg-primary text-primary-foreground hover:bg-primary/90 h-11 px-8">\
 Get a Quote <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ml-2 h-4 w-4"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>\
 </a>\
-<a href="/services" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors border border-input bg-background hover:bg-accent hover:text-accent-foreground h-11 px-8">Our Services</a>\
+<a href="/services/" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors border border-input bg-background hover:bg-accent hover:text-accent-foreground h-11 px-8">Our Services</a>\
 </div>\
 </div>\
 </section>\
@@ -1066,6 +1122,16 @@ async function prerender() {
   GALLERY_PHOTOS = galleryPhotos;
   const allRoutes = [...ROUTES, ...caseStudyRoutes, ...blogRoutes];
 
+  // A guide linked from a service page must be a published post, or the link
+  // lands on an empty page. Only checked when the posts could be fetched.
+  if (blogRoutes.length > 0) {
+    const publishedPosts = new Set(blogRoutes.map(r => r.path));
+    const missingGuides = Object.keys(RELATED_GUIDES.guides).filter(slug => !publishedPosts.has(`/blog/${slug}`));
+    if (missingGuides.length > 0) {
+      console.warn(`WARNING: src/content/relatedGuides.json links to posts that are not published: ${missingGuides.join(', ')}`);
+    }
+  }
+
   console.log(`Pre-rendering ${allRoutes.length} routes (${ROUTES.length} static + ${caseStudyRoutes.length} case studies + ${blogRoutes.length} blog posts)`);
 
   // Read the base index.html template
@@ -1121,33 +1187,46 @@ async function prerender() {
     // Inject SEO meta tags into the HTML
     let html = indexHtml;
 
+    // Every value written into the head is HTML-escaped, so a quote or
+    // ampersand in a title or description can never end an attribute early.
+    const safeTitle = escapeHtml(route.title);
+    const safeDescription = escapeHtml(route.description);
+
     // Add/replace <title> — Vite template has no <title> so we inject one
     if (/<title>[^<]*<\/title>/.test(html)) {
-      html = html.replace(/<title>[^<]*<\/title>/, `<title>${route.title}</title>`);
+      html = html.replace(/<title>[^<]*<\/title>/, () => `<title>${safeTitle}</title>`);
     } else {
-      html = html.replace('<meta charset="UTF-8" />', `<meta charset="UTF-8" />\n    <title>${route.title}</title>`);
+      html = html.replace('<meta charset="UTF-8" />', () => `<meta charset="UTF-8" />\n    <title>${safeTitle}</title>`);
     }
 
-    // Replace meta description (template has multi-line version — use dotall-style match)
-    if (html.includes('name="description"')) {
-      html = html.replace(/(<meta[\s\S]*?name="description"[\s\S]*?content=")[^"]*"/, `$1${route.description}"`);
-    } else {
-      html = html.replace('</head>', `  <meta name="description" content="${route.description}">\n</head>`);
-    }
+    // Replace meta description
+    html = setMetaContent(html, 'name', 'description', safeDescription);
 
     // Replace canonical URL
     const canonicalPath = route.path === '/' ? '/' : `${route.path.replace(/\/$/, '')}/`;
     const canonical = `https://eventsound.ie${canonicalPath}`;
     if (html.includes('rel="canonical"')) {
-      html = html.replace(/(<link\s+rel="canonical"\s+href=")[^"]*"/, `$1${canonical}"`);
+      html = html.replace(/(<link\s+rel="canonical"\s+href=")[^"]*"/, () => `<link rel="canonical" href="${canonical}"`);
     } else {
       html = html.replace('</head>', `  <link rel="canonical" href="${canonical}">\n</head>`);
     }
 
-    // Replace existing OG tags in-place (template has site-level defaults)
-    html = html.replace(/(property="og:title"\s+content=")[^"]*"/, `$1${route.title}"`);
-    html = html.replace(/(property="og:description"[\s\S]*?content=")[^"]*"/, `$1${route.description}"`);
-    html = html.replace(/(property="og:url"\s+content=")[^"]*"/, `$1${canonical}"`);
+    // Social tags, per page, matching what useSeo sets once JavaScript runs.
+    // Blog posts and case studies are articles and use their own image when
+    // the database row has one; every other page keeps the default image.
+    const isArticle = (route.path.startsWith('/blog/') || route.path.startsWith('/case-studies/')) && Boolean(route._raw);
+    const articleImage = isArticle ? (route._raw.og_image_url || route._raw.featured_image_url || '') : '';
+    const socialTitle = isArticle ? escapeHtml(route._raw.meta_title || route._raw.title || route.title) : safeTitle;
+    html = setMetaContent(html, 'property', 'og:title', socialTitle);
+    html = setMetaContent(html, 'property', 'og:description', safeDescription);
+    html = setMetaContent(html, 'property', 'og:url', canonical);
+    html = setMetaContent(html, 'property', 'og:type', isArticle ? 'article' : 'website');
+    html = setMetaContent(html, 'name', 'twitter:title', socialTitle);
+    html = setMetaContent(html, 'name', 'twitter:description', safeDescription);
+    if (articleImage) {
+      html = setMetaContent(html, 'property', 'og:image', escapeHtml(articleImage));
+      html = setMetaContent(html, 'name', 'twitter:image', escapeHtml(articleImage));
+    }
 
     // Preload this page's own code chunk
     const chunkPreloads = routeChunkPreloads(route.path, routeChunkInfo, html);
@@ -1196,13 +1275,13 @@ async function prerender() {
         shellFaqs = serviceData.faqs || [];
         shellIntros = SERVICE_PAGE_INTROS[route.path] || [route.description];
         shellBreadcrumb = serviceData.breadcrumb;
-        shellBodyHtml = SERVICE_PAGE_GUIDES[route.path] || '';
+        shellBodyHtml = buildServicePageGuides(route.path);
       } else if (locationData) {
         shellFaqs = extractFaqsFromFile(locationData.file);
         shellBreadcrumb = [
           { name: 'Home', url: '/' },
           { name: 'Services', url: '/services/' },
-          { name: h1Text, url: route.path },
+          { name: h1Text, url: `${route.path}/` },
         ];
       } else if (route.path === '/blog' || route.path === '/case-studies') {
         const items = route.path === '/blog' ? blogRoutes : caseStudyRoutes;
@@ -1240,7 +1319,7 @@ async function prerender() {
         shellBreadcrumb = [
           { name: 'Home', url: '/' },
           { name: 'Blog', url: '/blog/' },
-          { name: post.title, url: route.path },
+          { name: post.title, url: `${route.path}/` },
         ];
         shellBodyHtml = mdToHtml(post.content);
       }

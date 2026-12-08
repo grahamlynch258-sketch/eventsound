@@ -1,0 +1,27 @@
+{
+  "guides": {
+    "video-wall-hire-guide": "How Does Video Wall Hire Work? Sizes, Setup and Show Day",
+    "led-wall-hire-cost-ireland": "What Does LED Wall Hire Cost in Ireland? Price Per m², Crew and What the Quote Includes",
+    "led-screen-or-led-wall": "LED Screen vs LED Wall: What the Terms Actually Mean",
+    "conference-av-costs-explained": "What Actually Drives Conference AV Costs: Equipment, Crew, Rehearsals and Venue Constraints",
+    "conference-av-technical-brief": "Conference AV Planning in Ireland: The Technical Brief to Build Before You Request Quotes",
+    "venue-in-house-av-or-own-supplier": "Venue In-House AV or Your Own Supplier: How to Decide",
+    "compare-av-quotes-guide": "How to Compare AV Quotes Like-for-Like: A Procurement Guide for Event Organisers",
+    "av-hire-or-event-production": "AV Hire or Full Event Production: Which Does Your Event Need?",
+    "choose-event-production-company": "How to Choose an Event Production Company: Ten Questions to Ask",
+    "awards-night-av-production-guide": "Awards Night AV: What a Ceremony Needs and How to Plan It",
+    "school-musical-sound-hire": "Sound and Wireless Mics for School Musicals and Panto: A 30-Channel Survival Guide",
+    "agm-town-hall-live-streaming": "Live Streaming an AGM or Town Hall: Cameras, Platforms and What Can Go Wrong"
+  },
+  "byRoute": {
+    "/services/led-video-walls": ["video-wall-hire-guide", "led-wall-hire-cost-ireland", "led-screen-or-led-wall"],
+    "/services/led-screen-hire": ["led-screen-or-led-wall", "video-wall-hire-guide"],
+    "/services/conference-av-hire": ["conference-av-costs-explained", "conference-av-technical-brief", "venue-in-house-av-or-own-supplier", "compare-av-quotes-guide"],
+    "/services/av-production": ["av-hire-or-event-production", "compare-av-quotes-guide", "venue-in-house-av-or-own-supplier"],
+    "/services/event-production": ["choose-event-production-company", "av-hire-or-event-production", "awards-night-av-production-guide"],
+    "/services/sound-hire": ["school-musical-sound-hire", "compare-av-quotes-guide"],
+    "/services/virtual-events": ["agm-town-hall-live-streaming"],
+    "/services/video-production": ["agm-town-hall-live-streaming"],
+    "/services/lighting-design": ["awards-night-av-production-guide"]
+  }
+}

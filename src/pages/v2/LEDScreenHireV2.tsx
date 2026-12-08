@@ -2,6 +2,7 @@ import { cdnImage } from "@/lib/imageCdn";
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { PageShell } from "@/components/site/PageShell";
+import { RelatedGuides } from "@/components/site/RelatedGuides";
 import { QuickAnswer } from "@/components/site/QuickAnswer";
 import { quickAnswers } from "@/content/quickAnswers";
 import { useSeo } from "@/hooks/useSeo";
@@ -184,12 +185,12 @@ const allInclusiveItems = [
 // ── Location Links ───────────────────────────────────────────────────────────
 
 const locationLinks = [
-  { city: "Dublin", href: "/services/led-walls/dublin" },
-  { city: "Cork", href: "/services/led-walls/cork" },
-  { city: "Galway", href: "/services/led-walls/galway" },
-  { city: "Belfast", href: "/services/led-walls/belfast" },
-  { city: "Limerick", href: "/services/led-walls/limerick" },
-  { city: "Athlone", href: "/services/led-walls/athlone" },
+  { city: "Dublin", href: "/services/led-walls/dublin/" },
+  { city: "Cork", href: "/services/led-walls/cork/" },
+  { city: "Galway", href: "/services/led-walls/galway/" },
+  { city: "Belfast", href: "/services/led-walls/belfast/" },
+  { city: "Limerick", href: "/services/led-walls/limerick/" },
+  { city: "Athlone", href: "/services/led-walls/athlone/" },
 ];
 
 // ── Main Component ───────────────────────────────────────────────────────────
@@ -278,7 +279,7 @@ export default function LEDScreenHireV2() {
               <ol className="flex items-center gap-2">
                 <li><Link to="/" className="hover:text-white transition-colors">Home</Link></li>
                 <li><ChevronRight className="h-3.5 w-3.5" /></li>
-                <li><Link to="/services" className="hover:text-white transition-colors">Services</Link></li>
+                <li><Link to="/services/" className="hover:text-white transition-colors">Services</Link></li>
                 <li><ChevronRight className="h-3.5 w-3.5" /></li>
                 <li className="text-white/90">LED Screen Hire</li>
               </ol>
@@ -640,6 +641,8 @@ export default function LEDScreenHireV2() {
           </Accordion>
         </div>
       </section>
+
+      <RelatedGuides route="/services/led-screen-hire" />
 
       {/* ── Section 15: Two-Column Quote Form ── */}
       <section id="quote-form" className="bg-primary py-16 md:py-20 scroll-mt-20">

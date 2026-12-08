@@ -2,6 +2,7 @@ import { cdnImage } from "@/lib/imageCdn";
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { PageShell } from "@/components/site/PageShell";
+import { RelatedGuides } from "@/components/site/RelatedGuides";
 import { useSeo } from "@/hooks/useSeo";
 import { useServiceImages } from "@/hooks/useServiceImages";
 import { useServicePageImages } from "@/hooks/useServicePageImages";
@@ -104,7 +105,7 @@ const faqs = [
   { question: "What size LED wall do I need?", answer: "Two measurements decide it: the distance to your furthest viewer, which sets how big the image must be, and the ceiling height and stage width, which cap what fits. For conference audiences of 50 to 200 we typically recommend 3.5m × 2m to 4.5m × 2.5m (7 to about 11m²). For plenary sessions of 200 to 500 delegates, 15 to 25m² is typical, for example 5.5m × 3m or 6m × 3.5m. Large stages and outdoor events use 8m × 4.5m and above, up to 100m² and larger. These sizes are all close to 16:9, the shape of most slides and video. Tell us your room and audience and we will recommend a size." },
   { question: "What is the largest LED wall you can provide?", answer: "We install LED walls from 7m² up to 100m² and larger for outdoor festivals and concerts. Screen size is limited only by venue dimensions and structural capacity." },
   { question: "What content can be displayed on LED video walls?", answer: "Anything — live camera feeds, pre-recorded video, presentations, social media walls, sponsor logos, and live event graphics. We provide full content playback and can help with content formatting to ensure it looks perfect on screen." },
-  { question: "Do you provide operators with the LED screens?", answer: "Yes, all our LED wall hire packages include experienced technicians for setup, operation throughout your event, and breakdown. You never need to worry about the technical side." },
+  { question: "Do you provide operators with the LED screens?", answer: "Yes. Operated LED wall hire includes experienced technicians for setup, operation throughout your event, and breakdown. Panels can also be hired dry, without a technician. Tell us which you need and we will quote it." },
   { question: "Should I choose an LED wall or a projector?", answer: `Choose an LED wall for bright rooms, daylight or large audiences, because it makes its own light and needs no projection distance. Projection suits dark rooms and tight budgets. LED walls start at 7m² and hire starts from €${siteConfig.pricing.ledWallDryHirePerSquareMetrePerDay} per square metre per day for dry hire of P3 panels. Tell us your room and audience and we will advise.` },
   { question: "Are hired outdoor LED walls weatherproof, and how are they mounted?", answer: "Yes. We use weather-rated outdoor LED panels with high-brightness output for daylight visibility. They are mounted on freestanding ground-support structures or integrated with stage rigging, in sizes up to 100m² and larger. We provided the outdoor LED wall for the Swords Castle Summer Concerts, with 8,000+ attendees per night." },
 ];
@@ -337,7 +338,7 @@ export default function LEDVideoWallsV2() {
         <ScrollReveal>
           <div className="max-w-3xl mx-auto text-center">
             <p className="text-lg text-muted-foreground leading-relaxed">
-              We stock Unilumin and Absen LED panels in pixel pitches from 1.9mm to 3.9mm, with screen sizes from 7m² for conference presentations to 100m²+ for large-scale outdoor stages. Every hire includes delivery, installation, content management, a dedicated on-site operator, and full breakdown after your event. For individual screen and TV monitor hire for conferences and exhibitions, see our{" "}
+              We stock Unilumin and Absen LED panels in pixel pitches from 1.9mm to 3.9mm, with screen sizes from 7m² for conference presentations to 100m²+ for large-scale outdoor stages. Operated hire includes delivery, installation, content management, a dedicated on-site operator, and full breakdown after your event. Panels can also be hired dry, without an operator. For individual screen and TV monitor hire for conferences and exhibitions, see our{" "}
               <Link to="/services/led-screen-hire/" className="text-accent hover:underline">LED Screen Hire</Link> service.
             </p>
           </div>
@@ -667,6 +668,8 @@ export default function LEDVideoWallsV2() {
         </div>
       </section>
 
+      <RelatedGuides route="/services/led-video-walls" />
+
       {/* ── Section 12: Two-Column Quote Form ── */}
       <section id="quote-form" className="bg-primary py-16 md:py-20 scroll-mt-20">
         <div className="container mx-auto px-6 max-w-6xl">
@@ -786,7 +789,7 @@ export default function LEDVideoWallsV2() {
                   className="transition-transform hover:scale-105"
                   asChild
                 >
-                  <Link to={loc.href}>{loc.city}</Link>
+                  <Link to={loc.href}>LED wall hire in {loc.city}</Link>
                 </Button>
               ))}
             </div>

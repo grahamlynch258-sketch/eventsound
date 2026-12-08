@@ -1,5 +1,6 @@
 import { cdnImage } from "@/lib/imageCdn";
 import { PageShell } from "@/components/site/PageShell";
+import { RelatedGuides } from "@/components/site/RelatedGuides";
 import { PageHeader } from "@/components/site/PageHeader";
 import { QuickAnswer } from "@/components/site/QuickAnswer";
 import { quickAnswers } from "@/content/quickAnswers";
@@ -201,6 +202,8 @@ export default function AVProduction() {
               ))}
             </StaggerContainer>
           </div>
+
+          <RelatedGuides route="/services/av-production" />
 
           <div className="mt-12 text-center transition-transform duration-300 hover:scale-[1.04] cursor-default">
             <h3 className="text-xl font-semibold mb-2">Need AV for Your Event?</h3>
