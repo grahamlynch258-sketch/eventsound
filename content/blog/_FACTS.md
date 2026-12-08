@@ -65,9 +65,13 @@ stories in. Never invent a venue, client, number or piece of kit.
   and collected with nobody staying for the event
 - Technician only: yes. A sound engineer or AV technician can be booked to
   operate equipment the client or venue already has
-- Stage canopies or roofs, and frames for printed backdrops: owner said no.
-  The stage page still mentions "small roofed mobile stages" and "outdoor
-  stages with roofing"; that is not settled, so claim neither until it is
+- Stages with a roof: yes (owner, 8 December 2026, asked "Do you hire out
+  stages with a roof?"). The stage page's "small roofed mobile stages" and
+  "larger outdoor stages with roofing" are true. No sizes, roof types or
+  load figures have been given, so state none
+- Frames for printed backdrops: no (owner, 24 November 2026). A canopy or
+  roof hired on its own, without a stage, has not been asked about: do not
+  claim it
 - The website is meant to attract higher-value clients. Do not write content
   that courts small jobs, and do not state a minimum hire
 
