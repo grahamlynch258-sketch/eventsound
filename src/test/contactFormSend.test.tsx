@@ -92,6 +92,26 @@ describe("one-page quote form", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Enquiry received");
   });
 
+  it("brings the thank-you panel into view, since it is far shorter than the form it replaces", async () => {
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    try {
+      await renderForm({ siteKey: "" });
+      stubSend();
+
+      fillMinimum();
+      expect(scrollIntoView).not.toHaveBeenCalled();
+      await pressSend();
+
+      const thanks = screen.getByRole("status");
+      expect(scrollIntoView).toHaveBeenCalledTimes(1);
+      expect(scrollIntoView.mock.instances[0]).toBe(thanks);
+      expect(document.activeElement).toBe(thanks);
+    } finally {
+      delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+    }
+  });
+
   it("names what is missing, beside the field, and sends nothing", async () => {
     await renderForm({ siteKey: "" });
     const { send } = stubSend();
