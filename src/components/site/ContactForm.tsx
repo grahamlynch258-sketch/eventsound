@@ -4,32 +4,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { CheckCircle, Loader2, Phone } from "lucide-react";
+import { CheckCircle, Loader2, Mail, Phone } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { captureLeadAttribution } from "@/lib/leadAttribution";
+import { buildEnquiryMailto, type QuoteFormValues } from "@/lib/enquiryMailto";
 import { trackConversion, trackEvent } from "@/utils/trackConversion";
 
 const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || "";
 
-interface FormState {
-  name: string;
-  email: string;
-  phone: string;
-  company: string;
-  contact_preference: string;
-  event_date: string;
-  event_date_tbc: boolean;
-  venue: string;
-  event_type: string;
-  audience_size: string;
-  budget_range: string;
-  decision_deadline: string;
-  lead_source: string;
-  message: string;
-  honeypot: string;
-}
-
-const EMPTY: FormState = {
+const EMPTY: QuoteFormValues = {
   name: "",
   email: "",
   phone: "",
@@ -60,33 +43,48 @@ const SERVICES_OPTIONS = [
 
 const STEPS = ["Your details", "Event basics", "Scope & budget"];
 
+// One shared empty list. A fresh `[]` as the default would be a new value on
+// every render and restart the effects below each time (an endless redraw on
+// pages that use the form without a preselected service).
+const NO_SERVICES: string[] = [];
+
 interface ContactFormProps {
   defaultServices?: string[];
   formContext?: string;
 }
 
-export function ContactForm({ defaultServices = [], formContext = "General enquiry" }: ContactFormProps) {
+export function ContactForm({ defaultServices = NO_SERVICES, formContext = "General enquiry" }: ContactFormProps) {
   const { toast } = useToast();
-  const [form, setForm] = useState<FormState>(EMPTY);
-  const [servicesNeeded, setServicesNeeded] = useState<string[]>(defaultServices.filter(Boolean));
+  const [form, setForm] = useState<QuoteFormValues>(EMPTY);
+  // Pages pass the preselected services as a new array on each of their own
+  // renders, so compare by content, not by identity.
+  const presetServicesKey = defaultServices.filter(Boolean).join("\n");
+  const presetServices = useMemo(() => (presetServicesKey ? presetServicesKey.split("\n") : []), [presetServicesKey]);
+  const [servicesNeeded, setServicesNeeded] = useState<string[]>(presetServices);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState("");
+  const [checkFailed, setCheckFailed] = useState(false);
   const [step, setStep] = useState(1);
   const turnstileRef = useRef<HTMLDivElement>(null);
+  const turnstileWidgetId = useRef<string | undefined>(undefined);
+  const reportedCheckFailures = useRef(new Set<string>());
   const startedRef = useRef(false);
   const submittedRef = useRef(false);
   const abandonedRef = useRef(false);
   const stepRef = useRef(step);
 
   const availableServices = useMemo(
-    () => Array.from(new Set([...SERVICES_OPTIONS, ...defaultServices.filter(Boolean)])),
-    [defaultServices],
+    () => Array.from(new Set([...SERVICES_OPTIONS, ...presetServices])),
+    [presetServices],
   );
 
   useEffect(() => {
-    setServicesNeeded((current) => Array.from(new Set([...current, ...defaultServices.filter(Boolean)])));
-  }, [defaultServices]);
+    setServicesNeeded((current) => {
+      const missing = presetServices.filter((service) => !current.includes(service));
+      return missing.length > 0 ? [...current, ...missing] : current;
+    });
+  }, [presetServices]);
 
   useEffect(() => {
     trackEvent("quote_form_view", { form_context: formContext });
@@ -127,12 +125,34 @@ export function ContactForm({ defaultServices = [], formContext = "General enqui
   useEffect(() => {
     if (!TURNSTILE_SITE_KEY || step !== 3) return;
 
+    // Without these handlers a failed check throws a script error on every
+    // retry and leaves the send button greyed out with no explanation. Each
+    // distinct reason is reported once: Cloudflare retries on its own, so the
+    // same failure can come back many times.
+    const checkFailure = (reason: string) => {
+      setTurnstileToken("");
+      setCheckFailed(true);
+      if (!reportedCheckFailures.current.has(reason)) {
+        reportedCheckFailures.current.add(reason);
+        trackEvent("quote_form_captcha_error", { form_context: formContext, captcha_error: reason });
+      }
+    };
+
     const renderWidget = () => {
       if (turnstileRef.current && window.turnstile && turnstileRef.current.childElementCount === 0) {
-        window.turnstile.render(turnstileRef.current, {
+        turnstileWidgetId.current = window.turnstile.render(turnstileRef.current, {
           sitekey: TURNSTILE_SITE_KEY,
-          callback: (token: string) => setTurnstileToken(token),
+          callback: (token: string) => {
+            setCheckFailed(false);
+            setTurnstileToken(token);
+          },
           "expired-callback": () => setTurnstileToken(""),
+          "error-callback": (code?: string | number) => {
+            checkFailure(String(code ?? "unknown"));
+            return true; // handled here, so Cloudflare does not also throw
+          },
+          "timeout-callback": () => checkFailure("timeout"),
+          "unsupported-callback": () => checkFailure("unsupported"),
         });
       }
     };
@@ -150,9 +170,9 @@ export function ContactForm({ defaultServices = [], formContext = "General enqui
     }, 200);
 
     return () => clearInterval(interval);
-  }, [step]);
+  }, [step, formContext]);
 
-  const set = (field: keyof FormState) => (
+  const set = (field: keyof QuoteFormValues) => (
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
   ) => setForm((previous) => ({ ...previous, [field]: event.target.value }));
 
@@ -165,6 +185,16 @@ export function ContactForm({ defaultServices = [], formContext = "General enqui
   const showValidationError = (message: string, fieldGroup: string) => {
     trackEvent("quote_form_validation_error", { form_context: formContext, step, field_group: fieldGroup });
     toast({ title: message, variant: "destructive" });
+  };
+
+  const retryCheck = () => {
+    trackEvent("quote_form_captcha_retry", { form_context: formContext });
+    setCheckFailed(false);
+    try {
+      window.turnstile?.reset(turnstileWidgetId.current);
+    } catch {
+      // If the widget cannot be reset, the message returns on the next failure.
+    }
   };
 
   const toggleService = (service: string) => {
@@ -260,10 +290,10 @@ export function ContactForm({ defaultServices = [], formContext = "General enqui
     <form onSubmit={handleSubmit} onFocusCapture={markStarted} className="space-y-6" noValidate data-clarity-mask="true">
       <input type="text" name="honeypot" value={form.honeypot} onChange={set("honeypot")} tabIndex={-1} aria-hidden="true" className="hidden" />
 
-      {defaultServices.filter(Boolean).length > 0 && (
+      {presetServices.length > 0 && (
         <p className="rounded-lg border border-accent/25 bg-accent/5 px-4 py-3 text-sm">
           <span className="text-muted-foreground">Enquiring about:</span>{" "}
-          <strong className="text-foreground">{defaultServices.filter(Boolean).join(", ")}</strong>
+          <strong className="text-foreground">{presetServices.join(", ")}</strong>
         </p>
       )}
 
@@ -355,6 +385,34 @@ export function ContactForm({ defaultServices = [], formContext = "General enqui
           </div>
           <div className="space-y-2"><Label htmlFor="message">Event details *</Label><Textarea id="message" name="message" rows={5} value={form.message} onChange={set("message")} placeholder="Timings, programme, presenters or performers, stage requirements, and anything already confirmed." /></div>
           {TURNSTILE_SITE_KEY && <div ref={turnstileRef} className="flex justify-center" />}
+          {checkFailed && (
+            <div role="alert" data-clarity-unmask="true" className="rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-sm">
+              <p className="font-semibold text-foreground">The security check didn't complete, so this form can't send yet.</p>
+              <p className="mt-1 text-muted-foreground">Your details are still here. You can try the check again, or send them to us directly.</p>
+              <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3">
+                <Button type="button" variant="outline" size="sm" onClick={retryCheck}>Try again</Button>
+                {/* A button, not a link: the address is built on click so the
+                    visitor's details never sit in the page for Clarity to record. */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    trackEvent("quote_form_captcha_fallback", { form_context: formContext, fallback: "email" });
+                    window.location.href = buildEnquiryMailto(form, servicesNeeded, formContext);
+                  }}
+                  className="inline-flex items-center gap-2 font-semibold text-accent hover:underline"
+                >
+                  <Mail className="h-4 w-4" /> Email these details instead
+                </button>
+                <a
+                  href={`tel:${siteConfig.phone}`}
+                  onClick={() => trackEvent("quote_form_captcha_fallback", { form_context: formContext, fallback: "phone" })}
+                  className="inline-flex items-center gap-2 font-semibold text-accent hover:underline"
+                >
+                  <Phone className="h-4 w-4" /> Call {siteConfig.phoneDisplay}
+                </a>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
