@@ -4,32 +4,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { CheckCircle, Loader2, Phone } from "lucide-react";
+import { CheckCircle, Loader2, Mail, Phone } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { captureLeadAttribution } from "@/lib/leadAttribution";
+import { buildEnquiryMailto, type QuoteFormValues } from "@/lib/enquiryMailto";
 import { trackConversion, trackEvent } from "@/utils/trackConversion";
 
 const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || "";
 
-interface FormState {
-  name: string;
-  email: string;
-  phone: string;
-  company: string;
-  contact_preference: string;
-  event_date: string;
-  event_date_tbc: boolean;
-  venue: string;
-  event_type: string;
-  audience_size: string;
-  budget_range: string;
-  decision_deadline: string;
-  lead_source: string;
-  message: string;
-  honeypot: string;
-}
-
-const EMPTY: FormState = {
+const EMPTY: QuoteFormValues = {
   name: "",
   email: "",
   phone: "",
@@ -60,33 +43,51 @@ const SERVICES_OPTIONS = [
 
 const STEPS = ["Your details", "Event basics", "Scope & budget"];
 
+// Kept the same as the test in netlify/functions/contact.ts.
+const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// One shared empty list. A fresh `[]` as the default would be a new value on
+// every render and restart the effects below each time (an endless redraw on
+// pages that use the form without a preselected service).
+const NO_SERVICES: string[] = [];
+
 interface ContactFormProps {
   defaultServices?: string[];
   formContext?: string;
 }
 
-export function ContactForm({ defaultServices = [], formContext = "General enquiry" }: ContactFormProps) {
+export function ContactForm({ defaultServices = NO_SERVICES, formContext = "General enquiry" }: ContactFormProps) {
   const { toast } = useToast();
-  const [form, setForm] = useState<FormState>(EMPTY);
-  const [servicesNeeded, setServicesNeeded] = useState<string[]>(defaultServices.filter(Boolean));
+  const [form, setForm] = useState<QuoteFormValues>(EMPTY);
+  // Pages pass the preselected services as a new array on each of their own
+  // renders, so compare by content, not by identity.
+  const presetServicesKey = defaultServices.filter(Boolean).join("\n");
+  const presetServices = useMemo(() => (presetServicesKey ? presetServicesKey.split("\n") : []), [presetServicesKey]);
+  const [servicesNeeded, setServicesNeeded] = useState<string[]>(presetServices);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState("");
+  const [checkFailed, setCheckFailed] = useState(false);
   const [step, setStep] = useState(1);
   const turnstileRef = useRef<HTMLDivElement>(null);
+  const turnstileWidgetId = useRef<string | undefined>(undefined);
+  const reportedCheckFailures = useRef(new Set<string>());
   const startedRef = useRef(false);
   const submittedRef = useRef(false);
   const abandonedRef = useRef(false);
   const stepRef = useRef(step);
 
   const availableServices = useMemo(
-    () => Array.from(new Set([...SERVICES_OPTIONS, ...defaultServices.filter(Boolean)])),
-    [defaultServices],
+    () => Array.from(new Set([...SERVICES_OPTIONS, ...presetServices])),
+    [presetServices],
   );
 
   useEffect(() => {
-    setServicesNeeded((current) => Array.from(new Set([...current, ...defaultServices.filter(Boolean)])));
-  }, [defaultServices]);
+    setServicesNeeded((current) => {
+      const missing = presetServices.filter((service) => !current.includes(service));
+      return missing.length > 0 ? [...current, ...missing] : current;
+    });
+  }, [presetServices]);
 
   useEffect(() => {
     trackEvent("quote_form_view", { form_context: formContext });
@@ -127,32 +128,70 @@ export function ContactForm({ defaultServices = [], formContext = "General enqui
   useEffect(() => {
     if (!TURNSTILE_SITE_KEY || step !== 3) return;
 
+    // Without these handlers a failed check throws a script error on every
+    // retry and leaves the send button greyed out with no explanation. Each
+    // distinct reason is reported once: Cloudflare retries on its own, so the
+    // same failure can come back many times.
+    const checkFailure = (reason: string) => {
+      setTurnstileToken("");
+      setCheckFailed(true);
+      if (!reportedCheckFailures.current.has(reason)) {
+        reportedCheckFailures.current.add(reason);
+        trackEvent("quote_form_captcha_error", { form_context: formContext, captcha_error: reason });
+      }
+    };
+
     const renderWidget = () => {
       if (turnstileRef.current && window.turnstile && turnstileRef.current.childElementCount === 0) {
-        window.turnstile.render(turnstileRef.current, {
+        turnstileWidgetId.current = window.turnstile.render(turnstileRef.current, {
           sitekey: TURNSTILE_SITE_KEY,
-          callback: (token: string) => setTurnstileToken(token),
+          callback: (token: string) => {
+            setCheckFailed(false);
+            setTurnstileToken(token);
+          },
           "expired-callback": () => setTurnstileToken(""),
+          "error-callback": (code?: string | number) => {
+            checkFailure(String(code ?? "unknown"));
+            return true; // handled here, so Cloudflare does not also throw
+          },
+          "timeout-callback": () => checkFailure("timeout"),
+          "unsupported-callback": () => checkFailure("unsupported"),
         });
       }
     };
 
+    let interval: ReturnType<typeof setInterval> | undefined;
     if (window.turnstile) {
       renderWidget();
-      return;
+    } else {
+      interval = setInterval(() => {
+        if (window.turnstile) {
+          renderWidget();
+          clearInterval(interval);
+        }
+      }, 200);
     }
 
-    const interval = setInterval(() => {
-      if (window.turnstile) {
-        renderWidget();
-        clearInterval(interval);
+    // Leaving step 3 takes the widget's box off the page. Remove the widget
+    // with it and forget its token, so a late callback from the old widget
+    // cannot touch the new one and a spent token cannot enable the button.
+    return () => {
+      if (interval) clearInterval(interval);
+      const widgetId = turnstileWidgetId.current;
+      turnstileWidgetId.current = undefined;
+      if (widgetId !== undefined) {
+        try {
+          window.turnstile?.remove(widgetId);
+        } catch {
+          // Already gone.
+        }
       }
-    }, 200);
+      setTurnstileToken("");
+      setCheckFailed(false);
+    };
+  }, [step, formContext]);
 
-    return () => clearInterval(interval);
-  }, [step]);
-
-  const set = (field: keyof FormState) => (
+  const set = (field: keyof QuoteFormValues) => (
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
   ) => setForm((previous) => ({ ...previous, [field]: event.target.value }));
 
@@ -167,6 +206,24 @@ export function ContactForm({ defaultServices = [], formContext = "General enqui
     toast({ title: message, variant: "destructive" });
   };
 
+  // Asks Cloudflare for a fresh token. A token can be checked by the server
+  // only once, so the old one is dropped here too.
+  const resetCheck = () => {
+    if (!TURNSTILE_SITE_KEY) return;
+    setTurnstileToken("");
+    try {
+      window.turnstile?.reset(turnstileWidgetId.current);
+    } catch {
+      // If the widget cannot be reset, the failure message appears instead.
+    }
+  };
+
+  const retryCheck = () => {
+    trackEvent("quote_form_captcha_retry", { form_context: formContext });
+    setCheckFailed(false);
+    resetCheck();
+  };
+
   const toggleService = (service: string) => {
     setServicesNeeded((previous) =>
       previous.includes(service) ? previous.filter((item) => item !== service) : [...previous, service],
@@ -176,6 +233,12 @@ export function ContactForm({ defaultServices = [], formContext = "General enqui
   const nextStep = () => {
     if (step === 1 && (!form.name.trim() || !form.email.trim())) {
       showValidationError("Please enter your name and email", "contact_details");
+      return;
+    }
+    // Same test the server applies. Caught here so a typo is fixed on step 1
+    // and not after the whole form has been sent and refused.
+    if (step === 1 && !EMAIL_SHAPE.test(form.email.trim())) {
+      showValidationError("Please check your email address", "email_format");
       return;
     }
     if (step === 2 && (!form.event_type || !form.venue.trim() || (!form.event_date && !form.event_date_tbc))) {
@@ -225,6 +288,9 @@ export function ContactForm({ defaultServices = [], formContext = "General enqui
       } else {
         const data = await response.json().catch(() => ({}));
         trackEvent("quote_form_submit_error", { form_context: formContext, status: response.status });
+        // The server has already used this token, so a second try with it
+        // would be refused as a failed CAPTCHA. Get a new one.
+        resetCheck();
         toast({
           title: "Error sending enquiry",
           description: data.error || "Please try again or call us directly.",
@@ -233,6 +299,7 @@ export function ContactForm({ defaultServices = [], formContext = "General enqui
       }
     } catch {
       trackEvent("quote_form_submit_error", { form_context: formContext, status: "network" });
+      resetCheck();
       toast({
         title: "Network error",
         description: "Please try again or call us directly.",
@@ -260,10 +327,10 @@ export function ContactForm({ defaultServices = [], formContext = "General enqui
     <form onSubmit={handleSubmit} onFocusCapture={markStarted} className="space-y-6" noValidate data-clarity-mask="true">
       <input type="text" name="honeypot" value={form.honeypot} onChange={set("honeypot")} tabIndex={-1} aria-hidden="true" className="hidden" />
 
-      {defaultServices.filter(Boolean).length > 0 && (
+      {presetServices.length > 0 && (
         <p className="rounded-lg border border-accent/25 bg-accent/5 px-4 py-3 text-sm">
           <span className="text-muted-foreground">Enquiring about:</span>{" "}
-          <strong className="text-foreground">{defaultServices.filter(Boolean).join(", ")}</strong>
+          <strong className="text-foreground">{presetServices.join(", ")}</strong>
         </p>
       )}
 
@@ -355,6 +422,34 @@ export function ContactForm({ defaultServices = [], formContext = "General enqui
           </div>
           <div className="space-y-2"><Label htmlFor="message">Event details *</Label><Textarea id="message" name="message" rows={5} value={form.message} onChange={set("message")} placeholder="Timings, programme, presenters or performers, stage requirements, and anything already confirmed." /></div>
           {TURNSTILE_SITE_KEY && <div ref={turnstileRef} className="flex justify-center" />}
+          {checkFailed && (
+            <div role="alert" data-clarity-unmask="true" className="rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-sm">
+              <p className="font-semibold text-foreground">The security check didn't complete, so this form can't send yet.</p>
+              <p className="mt-1 text-muted-foreground">Your details are still here. You can try the check again, or send them to us directly at {siteConfig.email}.</p>
+              <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3">
+                <Button type="button" variant="outline" size="sm" onClick={retryCheck}>Try again</Button>
+                {/* A button, not a link: the address is built on click so the
+                    visitor's details never sit in the page for Clarity to record. */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    trackEvent("quote_form_captcha_fallback", { form_context: formContext, fallback: "email" });
+                    window.location.href = buildEnquiryMailto(form, servicesNeeded, formContext);
+                  }}
+                  className="inline-flex items-center gap-2 font-semibold text-accent hover:underline"
+                >
+                  <Mail className="h-4 w-4" /> Email these details instead
+                </button>
+                <a
+                  href={`tel:${siteConfig.phone}`}
+                  onClick={() => trackEvent("quote_form_captcha_fallback", { form_context: formContext, fallback: "phone" })}
+                  className="inline-flex items-center gap-2 font-semibold text-accent hover:underline"
+                >
+                  <Phone className="h-4 w-4" /> Call {siteConfig.phoneDisplay}
+                </a>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

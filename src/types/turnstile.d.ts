@@ -5,6 +5,9 @@ declare global {
         sitekey: string;
         callback: (token: string) => void;
         "expired-callback"?: () => void;
+        "error-callback"?: (code?: string | number) => boolean | void;
+        "timeout-callback"?: () => void;
+        "unsupported-callback"?: () => void;
       }) => string;
       reset: (widgetId?: string) => void;
       remove: (widgetId?: string) => void;
