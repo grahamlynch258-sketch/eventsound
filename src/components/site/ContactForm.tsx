@@ -3,53 +3,75 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { useToast } from "@/hooks/use-toast";
 import { CheckCircle, Loader2, Mail, Phone } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { captureLeadAttribution } from "@/lib/leadAttribution";
 import { buildEnquiryMailto, type QuoteFormValues } from "@/lib/enquiryMailto";
 import { trackConversion, trackEvent } from "@/utils/trackConversion";
 
+// The quote form: one page, as few questions as will let us reply.
+//
+// Two rules it is built around (owner, 8 Dec 2026, after a visitor was stopped
+// on the last step of the old three-step form and left):
+//   1. Only the event date and the details are required, plus one way to
+//      reach the visitor (email or phone).
+//   2. The human check (Cloudflare Turnstile) never stops a send. If it has
+//      not passed, the enquiry goes anyway and the server marks the email.
+//      If the send itself fails, the visitor keeps what they typed and is
+//      offered email and phone instead.
+
 const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || "";
+
+// How long a send waits for a check that is still running before going without it.
+const CHECK_WAIT_MS = 3000;
+
+// How many times (every 200 ms) to look for Cloudflare's script before giving up.
+const SCRIPT_LOOKS = 75;
 
 const EMPTY: QuoteFormValues = {
   name: "",
   email: "",
   phone: "",
-  company: "",
-  contact_preference: "Email",
+  need: "",
   event_date: "",
   event_date_tbc: false,
   venue: "",
-  event_type: "",
-  audience_size: "",
-  budget_range: "",
-  decision_deadline: "",
-  lead_source: "",
   message: "",
   honeypot: "",
 };
 
-const SERVICES_OPTIONS = [
+// Kept the same as MAX_MESSAGE_LENGTH in netlify/functions/contact.ts, so
+// nothing a visitor can type is cut off on the way.
+const MAX_DETAILS = 8000;
+
+const NOT_SURE = "Not sure yet";
+
+// The site's own service names, so the list promises nothing new.
+const NEED_OPTIONS = [
   "AV Equipment & Production",
   "Conference AV & Full Production",
   "Sound / PA Systems",
   "LED Video Walls",
+  "LED Screens & TVs",
   "Lighting Design",
   "Staging & Drape",
   "Video Production & Streaming",
   "Virtual / Hybrid Events",
 ];
 
-const STEPS = ["Your details", "Event basics", "Scope & budget"];
-
 // Kept the same as the test in netlify/functions/contact.ts.
-const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMAIL_SHAPE = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;
 
 // One shared empty list. A fresh `[]` as the default would be a new value on
 // every render and restart the effects below each time (an endless redraw on
 // pages that use the form without a preselected service).
 const NO_SERVICES: string[] = [];
+
+type FieldErrors = Partial<Record<"event_date" | "message" | "contact", string>>;
+
+// Where the human check stands: "off" (no site key), "not_loaded" (Cloudflare's
+// script has not arrived), "pending", "passed", or the reason it failed.
+type CheckStatus = string;
 
 interface ContactFormProps {
   defaultServices?: string[];
@@ -57,52 +79,53 @@ interface ContactFormProps {
 }
 
 export function ContactForm({ defaultServices = NO_SERVICES, formContext = "General enquiry" }: ContactFormProps) {
-  const { toast } = useToast();
-  const [form, setForm] = useState<QuoteFormValues>(EMPTY);
-  // Pages pass the preselected services as a new array on each of their own
+  // Pages pass the preselected service as a new array on each of their own
   // renders, so compare by content, not by identity.
-  const presetServicesKey = defaultServices.filter(Boolean).join("\n");
-  const presetServices = useMemo(() => (presetServicesKey ? presetServicesKey.split("\n") : []), [presetServicesKey]);
-  const [servicesNeeded, setServicesNeeded] = useState<string[]>(presetServices);
+  const presetKey = defaultServices.filter(Boolean).join("\n");
+  const presetServices = useMemo(() => (presetKey ? presetKey.split("\n") : []), [presetKey]);
+  const presetNeed = presetServices[0] ?? "";
+
+  const [form, setForm] = useState<QuoteFormValues>({ ...EMPTY, need: presetNeed });
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [started, setStarted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [turnstileToken, setTurnstileToken] = useState("");
-  const [checkFailed, setCheckFailed] = useState(false);
-  const [step, setStep] = useState(1);
+  const [sendProblem, setSendProblem] = useState("");
+
   const turnstileRef = useRef<HTMLDivElement>(null);
   const turnstileWidgetId = useRef<string | undefined>(undefined);
+  const tokenRef = useRef("");
+  const checkStatus = useRef<CheckStatus>(TURNSTILE_SITE_KEY ? "not_loaded" : "off");
   const reportedCheckFailures = useRef(new Set<string>());
-  const startedRef = useRef(false);
+  const mountedAt = useRef(Date.now());
+  const startedAt = useRef(0);
+  const needTouched = useRef(false);
   const submittedRef = useRef(false);
   const abandonedRef = useRef(false);
-  const stepRef = useRef(step);
+  const formContextRef = useRef(formContext);
+  formContextRef.current = formContext;
 
-  const availableServices = useMemo(
-    () => Array.from(new Set([...SERVICES_OPTIONS, ...presetServices])),
+  const needOptions = useMemo(
+    () => Array.from(new Set([...NEED_OPTIONS, ...presetServices, NOT_SURE])),
     [presetServices],
   );
 
+  // A page can change its preselected service (the contact page reads it from
+  // the address). Follow it until the visitor has chosen for themselves.
   useEffect(() => {
-    setServicesNeeded((current) => {
-      const missing = presetServices.filter((service) => !current.includes(service));
-      return missing.length > 0 ? [...current, ...missing] : current;
-    });
-  }, [presetServices]);
+    if (needTouched.current) return;
+    setForm((previous) => (previous.need === presetNeed ? previous : { ...previous, need: presetNeed }));
+  }, [presetNeed]);
 
   useEffect(() => {
     trackEvent("quote_form_view", { form_context: formContext });
   }, [formContext]);
 
   useEffect(() => {
-    stepRef.current = step;
-    trackEvent("quote_form_step_view", { form_context: formContext, step });
-  }, [formContext, step]);
-
-  useEffect(() => {
     const reportAbandonment = () => {
-      if (!startedRef.current || submittedRef.current || abandonedRef.current) return;
+      if (!startedAt.current || submittedRef.current || abandonedRef.current) return;
       abandonedRef.current = true;
-      trackEvent("quote_form_abandon", { form_context: formContext, step: stepRef.current });
+      trackEvent("quote_form_abandon", { form_context: formContextRef.current });
     };
 
     window.addEventListener("pagehide", reportAbandonment);
@@ -110,7 +133,7 @@ export function ContactForm({ defaultServices = NO_SERVICES, formContext = "Gene
       window.removeEventListener("pagehide", reportAbandonment);
       reportAbandonment();
     };
-  }, [formContext]);
+  }, []);
 
   useEffect(() => {
     if (!TURNSTILE_SITE_KEY) return;
@@ -125,60 +148,78 @@ export function ContactForm({ defaultServices = NO_SERVICES, formContext = "Gene
     }
   }, []);
 
+  // The check starts when the visitor starts the form, so it has normally
+  // passed by the time they press send, and pages are not checked for
+  // visitors who never touch the form.
   useEffect(() => {
-    if (!TURNSTILE_SITE_KEY || step !== 3) return;
+    if (!TURNSTILE_SITE_KEY || !started || submitted) return;
 
-    // Without these handlers a failed check throws a script error on every
-    // retry and leaves the send button greyed out with no explanation. Each
-    // distinct reason is reported once: Cloudflare retries on its own, so the
+    // With no error handler Cloudflare throws a script error on every retry.
+    // Each distinct reason is reported once: it retries on its own, so the
     // same failure can come back many times.
     const checkFailure = (reason: string) => {
-      setTurnstileToken("");
-      setCheckFailed(true);
+      tokenRef.current = "";
+      checkStatus.current = reason;
       if (!reportedCheckFailures.current.has(reason)) {
         reportedCheckFailures.current.add(reason);
-        trackEvent("quote_form_captcha_error", { form_context: formContext, captcha_error: reason });
+        trackEvent("quote_form_captcha_error", { form_context: formContextRef.current, captcha_error: reason });
       }
     };
 
     const renderWidget = () => {
       if (turnstileRef.current && window.turnstile && turnstileRef.current.childElementCount === 0) {
-        turnstileWidgetId.current = window.turnstile.render(turnstileRef.current, {
-          sitekey: TURNSTILE_SITE_KEY,
-          callback: (token: string) => {
-            setCheckFailed(false);
-            setTurnstileToken(token);
-          },
-          "expired-callback": () => setTurnstileToken(""),
-          "error-callback": (code?: string | number) => {
-            checkFailure(String(code ?? "unknown"));
-            return true; // handled here, so Cloudflare does not also throw
-          },
-          "timeout-callback": () => checkFailure("timeout"),
-          "unsupported-callback": () => checkFailure("unsupported"),
-        });
+        checkStatus.current = "pending";
+        try {
+          turnstileWidgetId.current = window.turnstile.render(turnstileRef.current, {
+            sitekey: TURNSTILE_SITE_KEY,
+            // Shows nothing unless Cloudflare needs the visitor to tick a box.
+            appearance: "interaction-only",
+            callback: (token: string) => {
+              tokenRef.current = token;
+              checkStatus.current = "passed";
+            },
+            "expired-callback": () => {
+              tokenRef.current = "";
+              checkStatus.current = "pending";
+            },
+            "error-callback": (code?: string | number) => {
+              checkFailure(`failed_${String(code ?? "unknown")}`);
+              return true; // handled here, so Cloudflare does not also throw
+            },
+            "timeout-callback": () => checkFailure("timeout"),
+            "unsupported-callback": () => checkFailure("unsupported"),
+          });
+        } catch {
+          // Cloudflare can refuse to draw the widget at all (a bad key, a
+          // detached box). Thrown from an effect that would blank the page.
+          checkFailure("failed_render");
+        }
       }
     };
 
+    // Cloudflare's script loads on its own schedule; look for it for a while,
+    // then stop. A send without it goes as "not_loaded".
     let interval: ReturnType<typeof setInterval> | undefined;
+    let looks = 0;
     if (window.turnstile) {
       renderWidget();
     } else {
       interval = setInterval(() => {
+        looks += 1;
         if (window.turnstile) {
+          clearInterval(interval);
           renderWidget();
+        } else if (looks >= SCRIPT_LOOKS) {
           clearInterval(interval);
         }
       }, 200);
     }
 
-    // Leaving step 3 takes the widget's box off the page. Remove the widget
-    // with it and forget its token, so a late callback from the old widget
-    // cannot touch the new one and a spent token cannot enable the button.
     return () => {
       if (interval) clearInterval(interval);
       const widgetId = turnstileWidgetId.current;
       turnstileWidgetId.current = undefined;
+      tokenRef.current = "";
       if (widgetId !== undefined) {
         try {
           window.turnstile?.remove(widgetId);
@@ -186,128 +227,128 @@ export function ContactForm({ defaultServices = NO_SERVICES, formContext = "Gene
           // Already gone.
         }
       }
-      setTurnstileToken("");
-      setCheckFailed(false);
     };
-  }, [step, formContext]);
+  }, [started, submitted]);
 
-  const set = (field: keyof QuoteFormValues) => (
-    event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
-  ) => setForm((previous) => ({ ...previous, [field]: event.target.value }));
+  const set = (field: "name" | "email" | "phone" | "venue" | "message" | "event_date" | "honeypot") => (
+    event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) => {
+    setForm((previous) => ({ ...previous, [field]: event.target.value }));
+    const errorKey = field === "email" || field === "phone" ? "contact" : field;
+    setErrors((previous) => (errorKey in previous ? { ...previous, [errorKey]: undefined } : previous));
+  };
 
   const markStarted = () => {
-    if (startedRef.current) return;
-    startedRef.current = true;
+    if (startedAt.current) return;
+    startedAt.current = Date.now();
+    setStarted(true);
     trackEvent("quote_form_start", { form_context: formContext });
   };
 
-  const showValidationError = (message: string, fieldGroup: string) => {
-    trackEvent("quote_form_validation_error", { form_context: formContext, step, field_group: fieldGroup });
-    toast({ title: message, variant: "destructive" });
+  const validate = (): FieldErrors => {
+    const found: FieldErrors = {};
+    if (!form.event_date && !form.event_date_tbc) {
+      found.event_date = "Please add the event date, or tick the box if it is not confirmed yet.";
+    }
+    if (!form.message.trim()) {
+      found.message = "Please tell us a little about what you need.";
+    }
+    const email = form.email.trim();
+    if (!email && !form.phone.trim()) {
+      found.contact = "Please add an email address or a phone number so we can reply.";
+    } else if (email && !EMAIL_SHAPE.test(email)) {
+      found.contact = "That email address doesn't look complete. Please check it.";
+    }
+    return found;
   };
 
-  // Asks Cloudflare for a fresh token. A token can be checked by the server
-  // only once, so the old one is dropped here too.
-  const resetCheck = () => {
-    if (!TURNSTILE_SITE_KEY) return;
-    setTurnstileToken("");
+  // A send waits a moment for a check that is still running, then goes anyway.
+  const waitForCheck = async () => {
+    const giveUpAt = Date.now() + CHECK_WAIT_MS;
+    while (!tokenRef.current && checkStatus.current === "pending" && Date.now() < giveUpAt) {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+  };
+
+  // The server can check a token only once, so every send needs a new one.
+  const renewCheck = () => {
+    tokenRef.current = "";
+    if (turnstileWidgetId.current === undefined) return;
     try {
       window.turnstile?.reset(turnstileWidgetId.current);
+      checkStatus.current = "pending";
     } catch {
-      // If the widget cannot be reset, the failure message appears instead.
+      // The next send goes without it and is marked on the server.
     }
-  };
-
-  const retryCheck = () => {
-    trackEvent("quote_form_captcha_retry", { form_context: formContext });
-    setCheckFailed(false);
-    resetCheck();
-  };
-
-  const toggleService = (service: string) => {
-    setServicesNeeded((previous) =>
-      previous.includes(service) ? previous.filter((item) => item !== service) : [...previous, service],
-    );
-  };
-
-  const nextStep = () => {
-    if (step === 1 && (!form.name.trim() || !form.email.trim())) {
-      showValidationError("Please enter your name and email", "contact_details");
-      return;
-    }
-    // Same test the server applies. Caught here so a typo is fixed on step 1
-    // and not after the whole form has been sent and refused.
-    if (step === 1 && !EMAIL_SHAPE.test(form.email.trim())) {
-      showValidationError("Please check your email address", "email_format");
-      return;
-    }
-    if (step === 2 && (!form.event_type || !form.venue.trim() || (!form.event_date && !form.event_date_tbc))) {
-      showValidationError("Please add the event type, venue or town, and date (or mark it not confirmed)", "event_basics");
-      return;
-    }
-
-    trackEvent("quote_form_step_complete", { form_context: formContext, step });
-    setStep((current) => current + 1);
   };
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!form.message.trim() || servicesNeeded.length === 0) {
-      showValidationError("Please select at least one service and add a few event details", "scope");
-      return;
-    }
+    if (submitting) return;
+    markStarted();
 
-    if (TURNSTILE_SITE_KEY && !turnstileToken) {
-      showValidationError("Please complete the CAPTCHA", "captcha");
+    const found = validate();
+    setErrors(found);
+    const invalid = Object.keys(found) as (keyof FieldErrors)[];
+    if (invalid.length > 0) {
+      trackEvent("quote_form_validation_error", { form_context: formContext, field_group: invalid.join("+") });
+      const firstField = { event_date: "event_date", message: "message", contact: "email" }[invalid[0]];
+      document.getElementById(firstField)?.focus();
       return;
     }
 
     setSubmitting(true);
+    setSendProblem("");
     trackEvent("quote_form_submit_attempt", { form_context: formContext });
 
+    let problem = "";
+    let status: string | number = "network";
     try {
+      if (TURNSTILE_SITE_KEY) await waitForCheck();
+      const humanCheck = tokenRef.current ? "passed" : checkStatus.current;
+
       const response = await fetch("/.netlify/functions/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          ...form,
-          services_needed: servicesNeeded.join(", "),
+          name: form.name,
+          email: form.email,
+          phone: form.phone,
+          event_date: form.event_date,
+          event_date_tbc: form.event_date_tbc,
+          venue: form.venue,
+          services_needed: form.need,
+          message: form.message,
+          honeypot: form.honeypot,
           form_context: formContext,
           attribution: captureLeadAttribution(),
-          turnstileToken,
+          turnstileToken: tokenRef.current,
+          captcha_status: humanCheck,
+          elapsed_ms: Date.now() - (startedAt.current || mountedAt.current),
         }),
       });
 
       if (response.ok) {
-        trackEvent("quote_form_submit", { form_context: formContext, services_count: servicesNeeded.length });
+        trackEvent("quote_form_submit", { form_context: formContext, human_check: humanCheck });
         trackConversion("QUOTE_FORM");
         submittedRef.current = true;
         setSubmitted(true);
         setForm(EMPTY);
-        setServicesNeeded([]);
-      } else {
-        const data = await response.json().catch(() => ({}));
-        trackEvent("quote_form_submit_error", { form_context: formContext, status: response.status });
-        // The server has already used this token, so a second try with it
-        // would be refused as a failed CAPTCHA. Get a new one.
-        resetCheck();
-        toast({
-          title: "Error sending enquiry",
-          description: data.error || "Please try again or call us directly.",
-          variant: "destructive",
-        });
+        return;
       }
+
+      status = response.status;
+      const data = await response.json().catch(() => ({}));
+      problem = typeof data.error === "string" && data.error ? data.error : "Something went wrong on our side.";
     } catch {
-      trackEvent("quote_form_submit_error", { form_context: formContext, status: "network" });
-      resetCheck();
-      toast({
-        title: "Network error",
-        description: "Please try again or call us directly.",
-        variant: "destructive",
-      });
+      problem = "We couldn't reach our server. Please check your connection.";
     } finally {
       setSubmitting(false);
     }
+
+    trackEvent("quote_form_submit_error", { form_context: formContext, status });
+    setSendProblem(problem);
+    renewCheck();
   };
 
   if (submitted) {
@@ -323,157 +364,130 @@ export function ContactForm({ defaultServices = NO_SERVICES, formContext = "Gene
     );
   }
 
+  const selectClass = "w-full rounded-md border border-input bg-background px-3 py-2 text-sm";
+  const errorClass = "text-sm font-medium text-destructive";
+
   return (
-    <form onSubmit={handleSubmit} onFocusCapture={markStarted} className="space-y-6" noValidate data-clarity-mask="true">
+    <form onSubmit={handleSubmit} onFocusCapture={markStarted} className="space-y-5" noValidate data-clarity-mask="true">
       <input type="text" name="honeypot" value={form.honeypot} onChange={set("honeypot")} tabIndex={-1} aria-hidden="true" className="hidden" />
 
-      {presetServices.length > 0 && (
-        <p className="rounded-lg border border-accent/25 bg-accent/5 px-4 py-3 text-sm">
-          <span className="text-muted-foreground">Enquiring about:</span>{" "}
-          <strong className="text-foreground">{presetServices.join(", ")}</strong>
-        </p>
-      )}
-
-      <div className="space-y-2" aria-label={`Step ${step} of ${STEPS.length}`}>
-        <div className="grid grid-cols-3 gap-2 text-center text-xs sm:text-sm">
-          {STEPS.map((label, index) => (
-            <span key={label} className={index + 1 <= step ? "font-medium text-accent" : "text-muted-foreground"}>{label}</span>
-          ))}
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className="space-y-2">
+          <Label htmlFor="event_date">Event date *</Label>
+          <Input
+            id="event_date"
+            name="event_date"
+            type="date"
+            value={form.event_date}
+            onChange={set("event_date")}
+            disabled={form.event_date_tbc}
+            aria-invalid={errors.event_date ? true : undefined}
+            aria-describedby={errors.event_date ? "event_date_error" : undefined}
+          />
+          <label className="flex items-center gap-2 text-sm text-muted-foreground">
+            <input
+              type="checkbox"
+              checked={form.event_date_tbc}
+              onChange={(event) => {
+                setForm((previous) => ({ ...previous, event_date_tbc: event.target.checked, event_date: event.target.checked ? "" : previous.event_date }));
+                setErrors((previous) => ({ ...previous, event_date: undefined }));
+              }}
+            />{" "}
+            Date not confirmed yet
+          </label>
+          {errors.event_date && <p id="event_date_error" className={errorClass}>{errors.event_date}</p>}
         </div>
-        <div className="relative h-2 overflow-hidden rounded-full bg-muted">
-          <div className="absolute inset-y-0 left-0 rounded-full bg-accent transition-all duration-300" style={{ width: `${((step - 1) / (STEPS.length - 1)) * 100}%` }} />
+        <div className="space-y-2">
+          <Label htmlFor="need">What do you need?</Label>
+          <select
+            id="need"
+            name="need"
+            value={form.need}
+            onChange={(event) => {
+              needTouched.current = true;
+              setForm((previous) => ({ ...previous, need: event.target.value }));
+            }}
+            className={selectClass}
+          >
+            <option value="">Select an option…</option>
+            {needOptions.map((option) => <option key={option}>{option}</option>)}
+          </select>
         </div>
-        <p className="text-right text-xs text-muted-foreground">Step {step} of {STEPS.length}</p>
       </div>
 
-      {step === 1 && (
-        <div className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-2">
-            <div className="space-y-2"><Label htmlFor="name">Name *</Label><Input id="name" name="name" value={form.name} onChange={set("name")} required autoComplete="name" /></div>
-            <div className="space-y-2"><Label htmlFor="email">Email *</Label><Input id="email" name="email" type="email" value={form.email} onChange={set("email")} required autoComplete="email" /></div>
-          </div>
-          <div className="grid gap-4 md:grid-cols-2">
-            <div className="space-y-2"><Label htmlFor="phone">Phone</Label><Input id="phone" name="phone" type="tel" value={form.phone} onChange={set("phone")} autoComplete="tel" /></div>
-            <div className="space-y-2"><Label htmlFor="company">Company / organisation</Label><Input id="company" name="company" value={form.company} onChange={set("company")} autoComplete="organization" /></div>
+      <div className="space-y-2">
+        <Label htmlFor="message">Details *</Label>
+        <Textarea
+          id="message"
+          name="message"
+          rows={5}
+          value={form.message}
+          onChange={set("message")}
+          placeholder="What is the event and what would you like us to supply? Timings, audience size and anything already confirmed all help."
+          maxLength={MAX_DETAILS}
+          aria-invalid={errors.message ? true : undefined}
+          aria-describedby={errors.message ? "message_error" : undefined}
+        />
+        {errors.message && <p id="message_error" className={errorClass}>{errors.message}</p>}
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className="space-y-2"><Label htmlFor="name">Name</Label><Input id="name" name="name" value={form.name} onChange={set("name")} autoComplete="name" /></div>
+        <div className="space-y-2"><Label htmlFor="venue">Venue or town</Label><Input id="venue" name="venue" value={form.venue} onChange={set("venue")} /></div>
+      </div>
+
+      <fieldset className="space-y-2" aria-describedby={errors.contact ? "contact_error" : undefined}>
+        <legend className="text-sm text-muted-foreground">How can we reach you? Email or phone, whichever you prefer. *</legend>
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="space-y-2">
+            <Label htmlFor="email">Email</Label>
+            <Input id="email" name="email" type="email" value={form.email} onChange={set("email")} autoComplete="email" aria-invalid={errors.contact ? true : undefined} aria-describedby={errors.contact ? "contact_error" : undefined} />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="contact_preference">Preferred first response</Label>
-            <select id="contact_preference" name="contact_preference" value={form.contact_preference} onChange={set("contact_preference")} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
-              <option>Email</option><option>Phone call</option><option>Either is fine</option>
-            </select>
+            <Label htmlFor="phone">Phone</Label>
+            <Input id="phone" name="phone" type="tel" value={form.phone} onChange={set("phone")} autoComplete="tel" aria-invalid={errors.contact ? true : undefined} aria-describedby={errors.contact ? "contact_error" : undefined} />
+          </div>
+        </div>
+        {errors.contact && <p id="contact_error" className={errorClass}>{errors.contact}</p>}
+      </fieldset>
+
+      {TURNSTILE_SITE_KEY && <div ref={turnstileRef} className="flex justify-center empty:hidden" />}
+
+      {sendProblem && (
+        <div role="alert" data-clarity-unmask="true" className="rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-sm">
+          <p className="font-semibold text-foreground">Sorry, your enquiry didn't send.</p>
+          <p className="mt-1 text-muted-foreground">
+            {sendProblem} Your details are still here: you can try again, or send them to us directly at {siteConfig.email}.
+          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3">
+            {/* A button, not a link: the address is built on click so the
+                visitor's details never sit in the page for Clarity to record. */}
+            <button
+              type="button"
+              onClick={() => {
+                trackEvent("quote_form_fallback", { form_context: formContext, fallback: "email" });
+                window.location.href = buildEnquiryMailto(form, formContext);
+              }}
+              className="inline-flex items-center gap-2 font-semibold text-accent hover:underline"
+            >
+              <Mail className="h-4 w-4" /> Email these details instead
+            </button>
+            <a
+              href={`tel:${siteConfig.phone}`}
+              onClick={() => trackEvent("quote_form_fallback", { form_context: formContext, fallback: "phone" })}
+              className="inline-flex items-center gap-2 font-semibold text-accent hover:underline"
+            >
+              <Phone className="h-4 w-4" /> Call {siteConfig.phoneDisplay}
+            </a>
           </div>
         </div>
       )}
 
-      {step === 2 && (
-        <div className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="event_type">Event type *</Label>
-              <select id="event_type" name="event_type" value={form.event_type} onChange={set("event_type")} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
-                <option value="">Select event type…</option><option>Conference / Corporate</option><option>Concert / Live Music</option><option>Exhibition / Expo</option><option>Awards / Gala Dinner</option><option>Festival / Outdoor</option><option>Theatre / Musical</option><option>Product Launch</option><option>Community / Council Event</option><option>Other</option>
-              </select>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="audience_size">Estimated audience</Label>
-              <select id="audience_size" name="audience_size" value={form.audience_size} onChange={set("audience_size")} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
-                <option value="">Select audience size…</option><option>Under 50</option><option>50 - 200</option><option>200 - 500</option><option>500 - 2,000</option><option>2,000+</option>
-              </select>
-            </div>
-          </div>
-          <div className="grid gap-4 md:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="event_date">Event date *</Label>
-              <Input id="event_date" name="event_date" type="date" value={form.event_date} onChange={set("event_date")} disabled={form.event_date_tbc} />
-              <label className="flex items-center gap-2 text-sm text-muted-foreground"><input type="checkbox" checked={form.event_date_tbc} onChange={(event) => setForm((previous) => ({ ...previous, event_date_tbc: event.target.checked, event_date: event.target.checked ? "" : previous.event_date }))} /> Date not confirmed yet</label>
-            </div>
-            <div className="space-y-2"><Label htmlFor="venue">Venue or town *</Label><Input id="venue" name="venue" value={form.venue} onChange={set("venue")} placeholder="Venue name, town or county" /></div>
-          </div>
-        </div>
-      )}
-
-      {step === 3 && (
-        <div className="space-y-4">
-          <div className="space-y-2">
-            <Label>Services needed *</Label>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {availableServices.map((service) => (
-                <label key={service} className={`flex cursor-pointer items-center gap-3 rounded-lg border p-3 transition-colors ${servicesNeeded.includes(service) ? "border-accent bg-accent/5" : "border-border"}`}>
-                  <input type="checkbox" checked={servicesNeeded.includes(service)} onChange={() => toggleService(service)} className="rounded border-input" />
-                  <span className="text-sm">{service}</span>
-                </label>
-              ))}
-            </div>
-          </div>
-          <div className="grid gap-4 md:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="budget_range">Available budget</Label>
-              <select id="budget_range" name="budget_range" value={form.budget_range} onChange={set("budget_range")} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
-                <option value="">Not confirmed</option><option>Under €1,000</option><option>€1,000 - €3,000</option><option>€3,000 - €5,000</option><option>€5,000 - €10,000</option><option>€10,000 - €20,000</option><option>€20,000+</option>
-              </select>
-            </div>
-            <div className="space-y-2"><Label htmlFor="decision_deadline">Quote / decision deadline</Label><Input id="decision_deadline" name="decision_deadline" type="date" value={form.decision_deadline} onChange={set("decision_deadline")} /></div>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="lead_source">How did you hear about EventSound?</Label>
-            <select id="lead_source" name="lead_source" value={form.lead_source} onChange={set("lead_source")} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
-              <option value="">Select an option…</option><option>Google / search engine</option><option>Referral</option><option>Existing customer</option><option>Venue recommendation</option><option>Social media</option><option>Other</option>
-            </select>
-          </div>
-          <div className="space-y-2"><Label htmlFor="message">Event details *</Label><Textarea id="message" name="message" rows={5} value={form.message} onChange={set("message")} placeholder="Timings, programme, presenters or performers, stage requirements, and anything already confirmed." /></div>
-          {TURNSTILE_SITE_KEY && <div ref={turnstileRef} className="flex justify-center" />}
-          {checkFailed && (
-            <div role="alert" data-clarity-unmask="true" className="rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-sm">
-              <p className="font-semibold text-foreground">The security check didn't complete, so this form can't send yet.</p>
-              <p className="mt-1 text-muted-foreground">Your details are still here. You can try the check again, or send them to us directly at {siteConfig.email}.</p>
-              <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3">
-                <Button type="button" variant="outline" size="sm" onClick={retryCheck}>Try again</Button>
-                {/* A button, not a link: the address is built on click so the
-                    visitor's details never sit in the page for Clarity to record. */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    trackEvent("quote_form_captcha_fallback", { form_context: formContext, fallback: "email" });
-                    window.location.href = buildEnquiryMailto(form, servicesNeeded, formContext);
-                  }}
-                  className="inline-flex items-center gap-2 font-semibold text-accent hover:underline"
-                >
-                  <Mail className="h-4 w-4" /> Email these details instead
-                </button>
-                <a
-                  href={`tel:${siteConfig.phone}`}
-                  onClick={() => trackEvent("quote_form_captcha_fallback", { form_context: formContext, fallback: "phone" })}
-                  className="inline-flex items-center gap-2 font-semibold text-accent hover:underline"
-                >
-                  <Phone className="h-4 w-4" /> Call {siteConfig.phoneDisplay}
-                </a>
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-
-      <div className="flex items-center justify-between pt-2">
-        {step > 1 ? (
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              trackEvent("quote_form_back", { form_context: formContext, step });
-              setStep((current) => current - 1);
-            }}
-          >
-            Back
-          </Button>
-        ) : <div />}
-        {step < STEPS.length ? (
-          <Button type="button" onClick={nextStep}>Continue</Button>
-        ) : (
-          <Button type="submit" size="lg" disabled={submitting || (!!TURNSTILE_SITE_KEY && !turnstileToken)}>
-            {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {submitting ? "Sending…" : "Request my quote"}
-          </Button>
-        )}
+      <div className="flex justify-end pt-1">
+        <Button type="submit" size="lg" disabled={submitting} className="w-full sm:w-auto">
+          {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+          {submitting ? "Sending…" : sendProblem ? "Try again" : "Request my quote"}
+        </Button>
       </div>
 
       <p className="text-center text-xs text-muted-foreground">No mailing list. Your details are used only to respond to this enquiry.</p>
