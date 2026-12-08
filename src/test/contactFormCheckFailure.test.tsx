@@ -16,15 +16,15 @@ async function renderFormAtStepThree() {
   vi.stubEnv("VITE_TURNSTILE_SITE_KEY", "test-site-key");
 
   let options: WidgetOptions | undefined;
+  let widgets = 0;
   const reset = vi.fn();
-  window.turnstile = {
-    render: vi.fn((_element: HTMLElement, widgetOptions: WidgetOptions) => {
-      options = widgetOptions;
-      return "widget-1";
-    }),
-    reset,
-    remove: vi.fn(),
-  };
+  const remove = vi.fn();
+  const renderWidget = vi.fn((_element: HTMLElement, widgetOptions: WidgetOptions) => {
+    options = widgetOptions;
+    widgets += 1;
+    return `widget-${widgets}`;
+  });
+  window.turnstile = { render: renderWidget, reset, remove };
 
   const { ContactForm } = await import("@/components/site/ContactForm");
   render(<ContactForm formContext="LED Video Walls" />);
@@ -38,7 +38,7 @@ async function renderFormAtStepThree() {
   fireEvent.click(screen.getByRole("button", { name: "Continue" }));
 
   if (!options) throw new Error("The human check was not rendered on step 3");
-  return { options, reset };
+  return { options, reset, remove, renderWidget, latestOptions: () => options as WidgetOptions };
 }
 
 describe("quote form when the human check fails", () => {
@@ -51,6 +51,7 @@ describe("quote form when the human check fails", () => {
 
   afterEach(() => {
     vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
     delete window.turnstile;
   });
 
@@ -108,6 +109,61 @@ describe("quote form when the human check fails", () => {
 
     expect(reset).toHaveBeenCalledWith("widget-1");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("asks for a fresh check after the server refuses a send, because a token works only once", async () => {
+    const { options, reset } = await renderFormAtStepThree();
+    const send = vi.fn().mockResolvedValue({ ok: false, status: 500, json: async () => ({ error: "Failed to send message" }) });
+    vi.stubGlobal("fetch", send);
+
+    fireEvent.click(screen.getByLabelText("LED Video Walls"));
+    fireEvent.change(screen.getByLabelText("Event details *"), { target: { value: "Two screens for a conference" } });
+    act(() => { options.callback("token-1"); });
+
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Request my quote" })); });
+
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(send.mock.calls[0][1].body).turnstileToken).toBe("token-1");
+    expect(reset).toHaveBeenCalledWith("widget-1");
+    // No sending again until the new token arrives; what was typed is kept.
+    expect(screen.getByRole("button", { name: "Request my quote" })).toBeDisabled();
+    expect(screen.getByLabelText("Event details *")).toHaveValue("Two screens for a conference");
+
+    act(() => { options.callback("token-2"); });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Request my quote" })); });
+    expect(JSON.parse(send.mock.calls[1][1].body).turnstileToken).toBe("token-2");
+  });
+
+  it("removes the check when the visitor goes back a step and starts a clean one on return", async () => {
+    const { options, remove, renderWidget, latestOptions } = await renderFormAtStepThree();
+
+    act(() => { options.callback("token-1"); });
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    expect(remove).toHaveBeenCalledWith("widget-1");
+
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    expect(renderWidget).toHaveBeenCalledTimes(2);
+    // The old widget's token must not enable sending.
+    expect(screen.getByRole("button", { name: "Request my quote" })).toBeDisabled();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+
+    act(() => { latestOptions().callback("token-2"); });
+    expect(screen.getByRole("button", { name: "Request my quote" })).toBeEnabled();
+  });
+
+  it("stops a mistyped email on step 1", async () => {
+    vi.resetModules();
+    const { ContactForm } = await import("@/components/site/ContactForm");
+    render(<ContactForm />);
+
+    fireEvent.change(screen.getByLabelText("Name *"), { target: { value: "Laura" } });
+    fireEvent.change(screen.getByLabelText("Email *"), { target: { value: "laura@gmail" } });
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    expect(screen.getByLabelText("Name *")).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Email *"), { target: { value: " laura@gmail.com " } });
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    expect(screen.getByLabelText("Event type *")).toBeInTheDocument();
   });
 
   it("builds an email holding what the visitor typed", async () => {

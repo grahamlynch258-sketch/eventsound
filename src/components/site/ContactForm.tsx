@@ -43,6 +43,9 @@ const SERVICES_OPTIONS = [
 
 const STEPS = ["Your details", "Event basics", "Scope & budget"];
 
+// Kept the same as the test in netlify/functions/contact.ts.
+const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 // One shared empty list. A fresh `[]` as the default would be a new value on
 // every render and restart the effects below each time (an endless redraw on
 // pages that use the form without a preselected service).
@@ -157,19 +160,35 @@ export function ContactForm({ defaultServices = NO_SERVICES, formContext = "Gene
       }
     };
 
+    let interval: ReturnType<typeof setInterval> | undefined;
     if (window.turnstile) {
       renderWidget();
-      return;
+    } else {
+      interval = setInterval(() => {
+        if (window.turnstile) {
+          renderWidget();
+          clearInterval(interval);
+        }
+      }, 200);
     }
 
-    const interval = setInterval(() => {
-      if (window.turnstile) {
-        renderWidget();
-        clearInterval(interval);
+    // Leaving step 3 takes the widget's box off the page. Remove the widget
+    // with it and forget its token, so a late callback from the old widget
+    // cannot touch the new one and a spent token cannot enable the button.
+    return () => {
+      if (interval) clearInterval(interval);
+      const widgetId = turnstileWidgetId.current;
+      turnstileWidgetId.current = undefined;
+      if (widgetId !== undefined) {
+        try {
+          window.turnstile?.remove(widgetId);
+        } catch {
+          // Already gone.
+        }
       }
-    }, 200);
-
-    return () => clearInterval(interval);
+      setTurnstileToken("");
+      setCheckFailed(false);
+    };
   }, [step, formContext]);
 
   const set = (field: keyof QuoteFormValues) => (
@@ -187,14 +206,22 @@ export function ContactForm({ defaultServices = NO_SERVICES, formContext = "Gene
     toast({ title: message, variant: "destructive" });
   };
 
-  const retryCheck = () => {
-    trackEvent("quote_form_captcha_retry", { form_context: formContext });
-    setCheckFailed(false);
+  // Asks Cloudflare for a fresh token. A token can be checked by the server
+  // only once, so the old one is dropped here too.
+  const resetCheck = () => {
+    if (!TURNSTILE_SITE_KEY) return;
+    setTurnstileToken("");
     try {
       window.turnstile?.reset(turnstileWidgetId.current);
     } catch {
-      // If the widget cannot be reset, the message returns on the next failure.
+      // If the widget cannot be reset, the failure message appears instead.
     }
+  };
+
+  const retryCheck = () => {
+    trackEvent("quote_form_captcha_retry", { form_context: formContext });
+    setCheckFailed(false);
+    resetCheck();
   };
 
   const toggleService = (service: string) => {
@@ -206,6 +233,12 @@ export function ContactForm({ defaultServices = NO_SERVICES, formContext = "Gene
   const nextStep = () => {
     if (step === 1 && (!form.name.trim() || !form.email.trim())) {
       showValidationError("Please enter your name and email", "contact_details");
+      return;
+    }
+    // Same test the server applies. Caught here so a typo is fixed on step 1
+    // and not after the whole form has been sent and refused.
+    if (step === 1 && !EMAIL_SHAPE.test(form.email.trim())) {
+      showValidationError("Please check your email address", "email_format");
       return;
     }
     if (step === 2 && (!form.event_type || !form.venue.trim() || (!form.event_date && !form.event_date_tbc))) {
@@ -255,6 +288,9 @@ export function ContactForm({ defaultServices = NO_SERVICES, formContext = "Gene
       } else {
         const data = await response.json().catch(() => ({}));
         trackEvent("quote_form_submit_error", { form_context: formContext, status: response.status });
+        // The server has already used this token, so a second try with it
+        // would be refused as a failed CAPTCHA. Get a new one.
+        resetCheck();
         toast({
           title: "Error sending enquiry",
           description: data.error || "Please try again or call us directly.",
@@ -263,6 +299,7 @@ export function ContactForm({ defaultServices = NO_SERVICES, formContext = "Gene
       }
     } catch {
       trackEvent("quote_form_submit_error", { form_context: formContext, status: "network" });
+      resetCheck();
       toast({
         title: "Network error",
         description: "Please try again or call us directly.",
@@ -388,7 +425,7 @@ export function ContactForm({ defaultServices = NO_SERVICES, formContext = "Gene
           {checkFailed && (
             <div role="alert" data-clarity-unmask="true" className="rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-sm">
               <p className="font-semibold text-foreground">The security check didn't complete, so this form can't send yet.</p>
-              <p className="mt-1 text-muted-foreground">Your details are still here. You can try the check again, or send them to us directly.</p>
+              <p className="mt-1 text-muted-foreground">Your details are still here. You can try the check again, or send them to us directly at {siteConfig.email}.</p>
               <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3">
                 <Button type="button" variant="outline" size="sm" onClick={retryCheck}>Try again</Button>
                 {/* A button, not a link: the address is built on click so the
