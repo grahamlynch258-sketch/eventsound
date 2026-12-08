@@ -1,5 +1,6 @@
 import { cdnImage } from "@/lib/imageCdn";
 import { PageShell } from "@/components/site/PageShell";
+import { RelatedGuides } from "@/components/site/RelatedGuides";
 import { QuickAnswer } from "@/components/site/QuickAnswer";
 import { quickAnswers } from "@/content/quickAnswers";
 import { PageHeader } from "@/components/site/PageHeader";
@@ -187,6 +188,8 @@ export default function EventProduction() {
               ))}
             </StaggerContainer>
           </div>
+
+          <RelatedGuides route="/services/event-production" />
 
           <div className="mt-12 text-center transition-transform duration-300 hover:scale-[1.04] cursor-default">
             <h3 className="text-xl font-semibold mb-2">Need a Production Partner?</h3>

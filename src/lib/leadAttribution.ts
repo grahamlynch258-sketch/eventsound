@@ -1,3 +1,5 @@
+import { detectAiSource } from "./aiSource";
+
 export interface LeadAttribution {
   landing_page: string;
   referrer: string;
@@ -11,8 +13,10 @@ export interface LeadAttribution {
   first_landing_page: string;
   first_referrer: string;
   first_touch_at: string;
+  /** "ChatGPT", "Perplexity", "Copilot", "Gemini" or "Claude" when the visit came from that assistant; empty otherwise. */
+  ai_source: string;
 }
-type Touchpoint = Omit<LeadAttribution, "first_landing_page" | "first_referrer" | "first_touch_at"> & {
+type Touchpoint = Omit<LeadAttribution, "first_landing_page" | "first_referrer" | "first_touch_at" | "ai_source"> & {
   captured_at: string;
 };
 
@@ -31,6 +35,7 @@ const emptyAttribution: LeadAttribution = {
   first_landing_page: "",
   first_referrer: "",
   first_touch_at: "",
+  ai_source: "",
 };
 
 function readCurrentTouchpoint(): Touchpoint {
@@ -74,10 +79,13 @@ export function captureLeadAttribution(): LeadAttribution {
     }
   }
 
+  const referrer = current.referrer || first.referrer;
+  const utmSource = current.utm_source || first.utm_source;
+
   return {
     landing_page: current.landing_page,
-    referrer: current.referrer || first.referrer,
-    utm_source: current.utm_source || first.utm_source,
+    referrer,
+    utm_source: utmSource,
     utm_medium: current.utm_medium || first.utm_medium,
     utm_campaign: current.utm_campaign || first.utm_campaign,
     utm_content: current.utm_content || first.utm_content,
@@ -87,5 +95,6 @@ export function captureLeadAttribution(): LeadAttribution {
     first_landing_page: first.landing_page,
     first_referrer: first.referrer,
     first_touch_at: first.captured_at,
+    ai_source: detectAiSource([referrer, first.referrer], utmSource),
   };
 }

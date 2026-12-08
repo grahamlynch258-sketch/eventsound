@@ -21,7 +21,7 @@ const FAQ = () => {
     },
     {
       question: "Do you provide setup and breakdown?",
-      answer: "Yes, all our services include professional setup, operation during your event, and breakdown. Our experienced crew ensures everything runs smoothly."
+      answer: "Yes. Operated hire includes professional setup, operation during your event, and breakdown by our crew. Equipment can also be hired without a technician, delivered and collected."
     },
     {
       question: "What size events do you cater for?",
@@ -41,11 +41,11 @@ const FAQ = () => {
     },
     {
       question: "Do you provide technical operators?",
-      answer: <>Yes, all our <Link to="/services/av-production" className="text-accent hover:underline">AV equipment</Link> can be hired with experienced technical operators who manage everything from setup to operation.</>
+      answer: <>Yes, all our <Link to="/services/av-production/" className="text-accent hover:underline">AV equipment</Link> can be hired with experienced technical operators who manage everything from setup to operation.</>
     },
     {
       question: "What brands of equipment do you use?",
-      answer: <>We use industry-leading brands including L-Acoustics <Link to="/services/sound-hire/" className="text-accent hover:underline">sound systems</Link>, Unilumin <Link to="/services/led-video-walls" className="text-accent hover:underline">LED walls</Link>, and Chamsys <Link to="/services/lighting-design" className="text-accent hover:underline">lighting control</Link>.</>
+      answer: <>We use industry-leading brands including L-Acoustics <Link to="/services/sound-hire/" className="text-accent hover:underline">sound systems</Link>, Unilumin <Link to="/services/led-video-walls/" className="text-accent hover:underline">LED walls</Link>, and Chamsys <Link to="/services/lighting-design/" className="text-accent hover:underline">lighting control</Link>.</>
     },
     {
       question: "Do you offer wireless microphones?",
@@ -53,11 +53,11 @@ const FAQ = () => {
     },
     {
       question: "Can you provide LED video walls?",
-      answer: <>Yes, we offer high-resolution <Link to="/services/led-video-walls" className="text-accent hover:underline">LED video walls</Link> in various sizes and configurations for corporate events, conferences, and live shows.</>
+      answer: <>Yes, we offer high-resolution <Link to="/services/led-video-walls/" className="text-accent hover:underline">LED video walls</Link> in various sizes and configurations for corporate events, conferences, and live shows.</>
     },
     {
       question: "Do you have insurance and certifications?",
-      answer: <>Yes, we maintain full public liability insurance and our <Link to="/services/staging-pipe-drape" className="text-accent hover:underline">staging</Link> is TUV-certified. Our team is trained in safe equipment operation and rigging.</>
+      answer: <>Yes, we maintain full public liability insurance and our <Link to="/services/staging-pipe-drape/" className="text-accent hover:underline">staging</Link> is TUV-certified. Our team is trained in safe equipment operation and rigging.</>
     }
   ];
 
@@ -105,7 +105,7 @@ const FAQ = () => {
           <div className="rounded-xl border border-accent/30 bg-card/40 backdrop-blur-sm p-8 text-center">
             <h3 className="text-2xl font-bold mb-4 text-foreground">Still Have Questions?</h3>
             <p className="text-muted-foreground mb-6">Get in touch, and we will be happy to help with your event requirements.</p>
-            <Link to="/contact"><Button size="lg">Get a Quote</Button></Link>
+            <Link to="/contact/"><Button size="lg">Get a Quote</Button></Link>
           </div>
         </div>
         </ScrollReveal>

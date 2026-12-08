@@ -20,12 +20,12 @@ import drapingImage from "@/assets/category-draping.jpg";
 import videoRecordingImage from "@/assets/category-video-recording.jpg";
 
 const fallbackCategories = [
-  { title: "Audio", imageSrc: audioImage, to: "/contact" },
-  { title: "Visuals", imageSrc: visionImage, to: "/contact" },
-  { title: "Lighting", imageSrc: lightingImage, to: "/contact" },
-  { title: "Staging", imageSrc: stagingImage, to: "/contact" },
-  { title: "Draping", imageSrc: drapingImage, to: "/contact" },
-  { title: "Video (Recording)", imageSrc: videoRecordingImage, to: "/contact" },
+  { title: "Audio", imageSrc: audioImage, to: "/contact/" },
+  { title: "Visuals", imageSrc: visionImage, to: "/contact/" },
+  { title: "Lighting", imageSrc: lightingImage, to: "/contact/" },
+  { title: "Staging", imageSrc: stagingImage, to: "/contact/" },
+  { title: "Draping", imageSrc: drapingImage, to: "/contact/" },
+  { title: "Video (Recording)", imageSrc: videoRecordingImage, to: "/contact/" },
 ];
 
 const serviceDetails = [
@@ -67,7 +67,7 @@ export default function AvProduction() {
             </p>
             <div className="mt-8">
               <Button asChild size="lg" className="font-semibold shadow-gold">
-                <Link to="/contact">Request a Quote <ArrowRight className="ml-2 h-4 w-4" /></Link>
+                <Link to="/contact/">Request a Quote <ArrowRight className="ml-2 h-4 w-4" /></Link>
               </Button>
             </div>
           </div>

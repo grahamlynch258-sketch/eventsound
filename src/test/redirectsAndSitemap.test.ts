@@ -50,4 +50,25 @@ describe("redirect and sitemap consistency", () => {
     expect(new Set(urls).size).toBe(urls.length);
     expect(urls.every((url) => url.startsWith("https://eventsound.ie/") && url.endsWith("/"))).toBe(true);
   });
+
+  it("gives every static sitemap route a source file to take its lastmod from", () => {
+    const script = fs.readFileSync(path.join(process.cwd(), "scripts/generate-sitemap.mjs"), "utf8");
+    const staticBlock = script.slice(script.indexOf("const staticRoutes = ["), script.indexOf("const routeSources"));
+    const routes = [...staticBlock.matchAll(/\{ path: '([^']+)'/g)].map((m) => m[1]);
+    const sourcesBlock = script.slice(script.indexOf("const routeSources"), script.indexOf("function git("));
+    expect(routes.length).toBeGreaterThan(30);
+    for (const route of routes) {
+      const entry = sourcesBlock.match(new RegExp(`'${route}': \\[([^\\]]+)\\]`));
+      expect(entry, `${route} has no source file for lastmod`).toBeTruthy();
+      for (const file of [...entry![1].matchAll(/'([^']+)'/g)].map((m) => m[1])) {
+        expect(fs.existsSync(path.join(process.cwd(), file)), `${file} does not exist`).toBe(true);
+      }
+    }
+  });
+
+  it("leaves lastmod out rather than guessing in a shallow clone", () => {
+    const script = fs.readFileSync(path.join(process.cwd(), "scripts/generate-sitemap.mjs"), "utf8");
+    expect(script).toContain("rev-parse', '--is-shallow-repository'");
+    expect(script).toContain("staticLastmod.has(route.path)");
+  });
 });

@@ -24,7 +24,7 @@ const LimerickConferenceAV = () => {
   ] });
 
   useSeo({
-    title: "Conference AV Services Limerick | Event Sound & AV Hire | EventSound",
+    title: "Conference AV Services Limerick | EventSound",
     description: "Conference AV hire in Limerick. PA systems, projection, LED screens & staging for corporate conferences & seminars in the mid-west. Full setup & operator included.",
     canonical: "https://eventsound.ie/services/conference-av/limerick/",
     ogTitle: "Conference AV Services Limerick | EventSound",
@@ -41,7 +41,7 @@ const LimerickConferenceAV = () => {
       <Breadcrumb
         items={[
           { name: "Home", href: "/" },
-          { name: "Services", href: "/services" },
+          { name: "Services", href: "/services/" },
           { name: "Conference AV Hire", href: "/services/conference-av-hire/" },
           { name: "Limerick" },
         ]}
@@ -115,7 +115,7 @@ const LimerickConferenceAV = () => {
           <div className="mt-12 text-center transition-transform duration-300 hover:scale-[1.04] cursor-default">
             <h3 className="text-xl font-semibold mb-2">Get a Quote for Conference AV in Limerick</h3>
             <p className="text-muted-foreground mb-4 transition-transform duration-300 hover:scale-[1.04] cursor-default">From corporate training at the Limerick Strand Hotel to academic conferences at UL, EventSound delivers professional conference AV across the Shannon region. Contact us for a quote within 24 hours.</p>
-            <Link to="/contact"><Button size="lg">Get a Quote</Button></Link>
+            <Link to="/contact/"><Button size="lg">Get a Quote</Button></Link>
           </div>
         </div>
       </div>

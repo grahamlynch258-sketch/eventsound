@@ -52,8 +52,9 @@ export default function BlogPost() {
         image: post.og_image_url || post.featured_image_url || "https://eventsound.ie/Brand/logo_1920x1080.png",
         datePublished: post.published_at,
         dateModified: post.updated_at,
+        mainEntityOfPage: `https://eventsound.ie/blog/${post.slug}/`,
         author: { name: post.author || "EventSound", url: "https://eventsound.ie", type: getBlogAuthorType(post.author) },
-        publisher: { name: "EventSound", logo: "https://eventsound.ie/Brand/logo_transparent.png" },
+        publisher: { name: "EventSound AV Services", logo: "https://eventsound.ie/Brand/logo_transparent.png" },
         keywords: post.tags.join(", "),
         articleSection: post.category || undefined,
       }),
@@ -81,16 +82,16 @@ export default function BlogPost() {
     additionalSchemas: schemas ? [{ schema: schemas.breadcrumb, schemaId: "blog-breadcrumb-schema" }] : undefined,
   });
 
-  if (loading) return <PageShell><main className="container mx-auto px-4 py-20 text-center text-muted-foreground">Loading article...</main></PageShell>;
+  if (loading) return <PageShell><div className="container mx-auto px-4 py-20 text-center text-muted-foreground">Loading article...</div></PageShell>;
   if (!post) return null;
 
   return (
     <PageShell>
-      <main>
+      <div>
         <article>
           <header className="border-b border-border/60 bg-card/20">
             <div className="container mx-auto max-w-5xl px-4 py-12 md:py-16">
-              <Link to="/blog"><Button variant="ghost" className="mb-7 px-0"><ArrowLeft className="mr-2 h-4 w-4" />Back to Blog</Button></Link>
+              <Link to="/blog/"><Button variant="ghost" className="mb-7 px-0"><ArrowLeft className="mr-2 h-4 w-4" />Back to Blog</Button></Link>
               {post.category && <Badge className="mb-4 block w-fit">{post.category}</Badge>}
               <h1 className="max-w-4xl text-4xl font-bold leading-tight md:text-6xl">{post.title}</h1>
               <p className="mt-6 max-w-3xl text-xl leading-relaxed text-muted-foreground">{post.excerpt}</p>
@@ -112,11 +113,11 @@ export default function BlogPost() {
             <div className="mt-14 rounded-xl border border-accent/30 bg-card/40 p-8 text-center">
               <h2 className="text-2xl font-bold">Planning an event?</h2>
               <p className="mt-3 text-muted-foreground">Talk to EventSound about the technical production your event needs.</p>
-              <Button asChild className="mt-6"><Link to="/contact">Get a Quote</Link></Button>
+              <Button asChild className="mt-6"><Link to="/contact/">Get a Quote</Link></Button>
             </div>
           </div>
         </article>
-      </main>
+      </div>
     </PageShell>
   );
 }

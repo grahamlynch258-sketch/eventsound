@@ -21,7 +21,7 @@ export default function LEDVideoWalls() {
     { question: "How much does LED wall hire cost in Ireland?", answer: "LED wall hire starts from €125 per square metre per day for dry hire of P3 panels. Pricing varies depending on pixel pitch, screen size, and event requirements. We recommend speaking to our team to ensure you get the best setup and the most out of your budget." },
     { question: "What is the largest LED wall you can provide?", answer: "We install LED walls up to 100m² and can configure larger displays for outdoor festivals and concerts. Screen size is limited only by venue dimensions and structural capacity." },
     { question: "What content can be displayed on LED video walls?", answer: "Anything — live camera feeds, pre-recorded video, presentations, social media walls, sponsor logos, and live event graphics. We provide full content playback and can help with content formatting to ensure it looks perfect on screen." },
-    { question: "Do you provide operators with the LED screens?", answer: "Yes, all our LED wall hire packages include experienced technicians for setup, operation throughout your event, and breakdown. You never need to worry about the technical side." },
+    { question: "Do you provide operators with the LED screens?", answer: "Yes. Operated LED wall hire includes experienced technicians for setup, operation throughout your event, and breakdown. Panels can also be hired dry, without a technician. Tell us which you need and we will quote it." },
   ];
 
   const serviceSchema = generateServiceSchema({
@@ -57,7 +57,7 @@ export default function LEDVideoWalls() {
     <PageShell>
       <Breadcrumb items={[
         { name: "Home", href: "/" },
-        { name: "Services", href: "/services" },
+        { name: "Services", href: "/services/" },
         { name: "LED Video Walls" }
       ]} />
       <PageHeader
@@ -72,7 +72,7 @@ export default function LEDVideoWalls() {
             EventSound provides LED video wall hire across Ireland for conferences, corporate events, exhibitions, awards ceremonies, concerts, and outdoor festivals. Based in Drogheda, Co. Louth, we deliver and install LED walls at venues in Dublin, Cork, Galway, Belfast, and nationwide.
           </p>
           <p className="text-muted-foreground transition-transform duration-300 hover:scale-[1.04] cursor-default">
-            We stock Unilumin and Absen LED panels in pixel pitches from 1.9mm to 3.9mm, with screen sizes from 7m² for conference presentations to 100m²+ for large-scale outdoor stages. Every hire includes delivery, installation, content management, a dedicated on-site operator, and full breakdown after your event. For individual screen and TV monitor hire for conferences and exhibitions, see our <Link to="/services/led-screen-hire/" className="text-accent hover:underline">LED Screen Hire</Link> service.
+            We stock Unilumin and Absen LED panels in pixel pitches from 1.9mm to 3.9mm, with screen sizes from 7m² for conference presentations to 100m²+ for large-scale outdoor stages. Operated hire includes delivery, installation, content management, a dedicated on-site operator, and full breakdown after your event. For individual screen and TV monitor hire for conferences and exhibitions, see our <Link to="/services/led-screen-hire/" className="text-accent hover:underline">LED Screen Hire</Link> service.
           </p>
           <h2 className="text-2xl font-semibold transition-transform duration-300 hover:scale-[1.05] cursor-default">Indoor LED Wall Hire</h2>
           <p className="text-muted-foreground transition-transform duration-300 hover:scale-[1.04] cursor-default">
@@ -155,7 +155,7 @@ export default function LEDVideoWalls() {
           <ScrollReveal>
           <h2 className="text-2xl font-semibold transition-transform duration-300 hover:scale-[1.05] cursor-default">Frequently Combined With</h2>
           <p className="text-muted-foreground leading-relaxed max-w-3xl mx-auto">
-            Many of our clients combine LED video walls with <Link to="/services/lighting-design" className="text-accent hover:underline">professional event lighting</Link> and <Link to="/services/av-production" className="text-accent hover:underline">full AV production</Link> for a complete visual experience. For events with a remote audience, add our <Link to="/services/virtual-events" className="text-accent hover:underline">live streaming and hybrid event</Link> services. See how we delivered LED walls for the <Link to="/case-studies/swords-castle-summer-concerts" className="text-accent hover:underline">Swords Castle Summer Concerts</Link>.
+            Many of our clients combine LED video walls with <Link to="/services/lighting-design/" className="text-accent hover:underline">professional event lighting</Link> and <Link to="/services/av-production/" className="text-accent hover:underline">AV hire</Link> for a complete visual experience. For events with a remote audience, add our <Link to="/services/virtual-events/" className="text-accent hover:underline">live streaming and hybrid event</Link> services. See how we delivered LED walls for the <Link to="/case-studies/swords-castle-summer-concerts/" className="text-accent hover:underline">Swords Castle Summer Concerts</Link>.
           </p>
           </ScrollReveal>
 
@@ -181,7 +181,7 @@ export default function LEDVideoWalls() {
           <div className="mt-12 text-center transition-transform duration-300 hover:scale-[1.04] cursor-default">
             <h3 className="text-xl font-semibold mb-2">Need LED Walls for Your Event?</h3>
             <p className="text-muted-foreground mb-4 transition-transform duration-300 hover:scale-[1.04] cursor-default">Tell us your venue, date, and requirements — we'll respond with a tailored quote within 24 hours.</p>
-            <Link to="/contact"><Button size="lg">Get a Quote</Button></Link>
+            <Link to="/contact/"><Button size="lg">Get a Quote</Button></Link>
           </div>
         </div>
       </div>

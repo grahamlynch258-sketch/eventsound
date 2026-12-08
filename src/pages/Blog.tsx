@@ -41,7 +41,7 @@ export default function Blog() {
   return (
     <PageShell>
       <PageHeader title="EventSound Blog" subtitle="Practical guidance for planning reliable, high-impact events" />
-      <main className="container mx-auto px-4 py-12">
+      <div className="container mx-auto px-4 py-12">
         {loading ? (
           <p className="text-center text-muted-foreground">Loading articles...</p>
         ) : posts.length === 0 ? (
@@ -74,7 +74,7 @@ export default function Blog() {
             ))}
           </div>
         )}
-      </main>
+      </div>
     </PageShell>
   );
 }

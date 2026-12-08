@@ -1,5 +1,6 @@
 import { cdnImage } from "@/lib/imageCdn";
 import { PageShell } from "@/components/site/PageShell";
+import { RelatedGuides } from "@/components/site/RelatedGuides";
 import { PageHeader } from "@/components/site/PageHeader";
 import { QuickAnswer } from "@/components/site/QuickAnswer";
 import { quickAnswers } from "@/content/quickAnswers";
@@ -35,6 +36,15 @@ const conferenceScopes = [
     description: "LED, sound, stage lighting, cameras, recording, streaming and technical direction managed by one team.",
     details: "Ideal for major corporate conferences, awards and multi-day programmes.",
   },
+];
+
+const conferenceCityLinks = [
+  { city: "Dublin", href: "/services/conference-av/dublin/" },
+  { city: "Cork", href: "/services/conference-av/cork/" },
+  { city: "Galway", href: "/services/conference-av/galway/" },
+  { city: "Belfast", href: "/services/conference-av/belfast/" },
+  { city: "Limerick", href: "/services/conference-av/limerick/" },
+  { city: "Athlone", href: "/services/conference-av/athlone/" },
 ];
 
 export default function ConferenceAvHire() {
@@ -84,7 +94,7 @@ export default function ConferenceAvHire() {
     <PageShell>
       <Breadcrumb items={[
         { name: "Home", href: "/" },
-        { name: "Services", href: "/services" },
+        { name: "Services", href: "/services/" },
         { name: "Conference AV Hire" }
       ]} />
       <PageHeader
@@ -199,7 +209,7 @@ export default function ConferenceAvHire() {
           <ScrollReveal>
           <h2 className="text-2xl font-semibold transition-transform duration-300 hover:scale-[1.05] cursor-default">Frequently Combined With</h2>
           <p className="text-muted-foreground leading-relaxed max-w-3xl mx-auto">
-            Conference setups often include <Link to="/services/av-production" className="text-accent hover:underline">full AV production</Link> for multi-room events and <Link to="/services/led-video-walls" className="text-accent hover:underline">LED video wall hire</Link> for keynote sessions. For events with a remote audience, add our <Link to="/services/virtual-events" className="text-accent hover:underline">virtual and hybrid event</Link> streaming service.
+            Conference setups often include <Link to="/services/av-production/" className="text-accent hover:underline">AV hire</Link> for multi-room events and <Link to="/services/led-video-walls/" className="text-accent hover:underline">LED video wall hire</Link> for keynote sessions. For events with a remote audience, add our <Link to="/services/virtual-events/" className="text-accent hover:underline">virtual and hybrid event</Link> streaming service.
           </p>
           <p className="mt-4 text-muted-foreground leading-relaxed max-w-3xl mx-auto">
             Before requesting prices, use our{" "}
@@ -209,6 +219,17 @@ export default function ConferenceAvHire() {
             to confirm the room, running order, presenter, content and rehearsal requirements.
           </p>
           </ScrollReveal>
+
+          <section aria-labelledby="conference-cities-heading" className="mx-auto mt-12 max-w-3xl text-left">
+            <h2 id="conference-cities-heading" className="text-2xl font-semibold">Conference AV by city</h2>
+            <ul className="mt-4 grid gap-2 text-muted-foreground sm:grid-cols-2">
+              {conferenceCityLinks.map((loc) => (
+                <li key={loc.city}>
+                  <Link to={loc.href} className="text-accent hover:underline">Conference AV hire in {loc.city}</Link>
+                </li>
+              ))}
+            </ul>
+          </section>
 
           {/* FAQ Section */}
           <div className="max-w-4xl mx-auto mt-16">
@@ -229,10 +250,12 @@ export default function ConferenceAvHire() {
             </StaggerContainer>
           </div>
 
+          <RelatedGuides route="/services/conference-av-hire" />
+
           <div className="mt-12 text-center transition-transform duration-300 hover:scale-[1.04] cursor-default">
             <h3 className="text-xl font-semibold mb-2">Planning a conference?</h3>
             <p className="text-muted-foreground mb-4 transition-transform duration-300 hover:scale-[1.04] cursor-default">Tell us the venue, delegate numbers and running order. We will recommend the complete production package and provide a clear quotation.</p>
-            <Link to="/contact"><Button size="lg">Get a Quote</Button></Link>
+            <Link to="/contact/"><Button size="lg">Get a Quote</Button></Link>
           </div>
         </div>
       </div>
@@ -249,7 +272,7 @@ export default function ConferenceAvHire() {
         proof={{
           title: "PRISM Immersive Technology Summit",
           description: "A curved LED backdrop, conference sound and mood lighting coordinated for speakers, content and a 250-person audience.",
-          href: "/case-studies/prism-immersive-technology-summit",
+          href: "/case-studies/prism-immersive-technology-summit/",
         }}
       />
       <StickyCtaBar />

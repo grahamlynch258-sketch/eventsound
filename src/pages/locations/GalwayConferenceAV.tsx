@@ -24,7 +24,7 @@ const GalwayConferenceAV = () => {
   ] });
 
   useSeo({
-    title: "Conference AV Services Galway | Event Sound & AV Hire | EventSound",
+    title: "Conference AV Services Galway | EventSound",
     description: "Conference AV hire in Galway. PA systems, LED screens & lighting for corporate conferences & events across the west of Ireland. Full technician support included.",
     canonical: "https://eventsound.ie/services/conference-av/galway/",
     ogTitle: "Conference AV Services Galway | EventSound",
@@ -41,7 +41,7 @@ const GalwayConferenceAV = () => {
       <Breadcrumb
         items={[
           { name: "Home", href: "/" },
-          { name: "Services", href: "/services" },
+          { name: "Services", href: "/services/" },
           { name: "Conference AV Hire", href: "/services/conference-av-hire/" },
           { name: "Galway" },
         ]}
@@ -115,7 +115,7 @@ const GalwayConferenceAV = () => {
           <div className="mt-12 text-center transition-transform duration-300 hover:scale-[1.04] cursor-default">
             <h3 className="text-xl font-semibold mb-2">Get a Quote for Conference AV in Galway</h3>
             <p className="text-muted-foreground mb-4 transition-transform duration-300 hover:scale-[1.04] cursor-default">From corporate training days at The Connacht Hotel to large-scale conferences at Clayton Hotel Galway, EventSound delivers professional conference AV across the west of Ireland. Contact us with your event details for a quote within 24 hours.</p>
-            <Link to="/contact"><Button size="lg">Get a Quote</Button></Link>
+            <Link to="/contact/"><Button size="lg">Get a Quote</Button></Link>
           </div>
         </div>
       </div>

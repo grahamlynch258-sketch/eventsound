@@ -42,8 +42,8 @@ const CorkLedWalls = () => {
     <PageShell>
       <Breadcrumb items={[
         { name: "Home", href: "/" },
-        { name: "Services", href: "/services" },
-        { name: "LED Video Walls", href: "/services/led-video-walls" },
+        { name: "Services", href: "/services/" },
+        { name: "LED Video Walls", href: "/services/led-video-walls/" },
         { name: "Cork" }
       ]} />
       <PageHeader
@@ -99,7 +99,7 @@ const CorkLedWalls = () => {
 
           <ScrollReveal>
             <p className="text-muted-foreground leading-relaxed max-w-3xl mx-auto">
-              Looking for conference AV services in Cork? See our dedicated <Link to="/services/conference-av/cork" className="text-accent hover:underline">Cork Conference AV</Link> page for radio microphones, PA systems, front lighting, and on-site technician services. You can also explore our full <Link to="/services/led-video-walls" className="text-accent hover:underline">LED Video Walls</Link> service for Ireland-wide coverage.
+              Looking for conference AV services in Cork? See our dedicated <Link to="/services/conference-av/cork/" className="text-accent hover:underline">Cork Conference AV</Link> page for radio microphones, PA systems, front lighting, and on-site technician services. You can also explore our full <Link to="/services/led-video-walls/" className="text-accent hover:underline">LED Video Walls</Link> service for Ireland-wide coverage.
             </p>
           </ScrollReveal>
 
@@ -125,7 +125,7 @@ const CorkLedWalls = () => {
           <div className="mt-12 text-center transition-transform duration-300 hover:scale-[1.04] cursor-default">
             <h3 className="text-xl font-semibold mb-2">Get a Quote for LED Wall Hire in Cork</h3>
             <p className="text-muted-foreground mb-4 transition-transform duration-300 hover:scale-[1.04] cursor-default">From LED walls at Rochestown Park to installations at Cork City Hall, EventSound delivers professional LED wall hire across Cork. Contact us with your event details and we'll provide a quote within 24 hours.</p>
-            <Link to="/contact"><Button size="lg">Get a Quote</Button></Link>
+            <Link to="/contact/"><Button size="lg">Get a Quote</Button></Link>
           </div>
         </div>
       </div>

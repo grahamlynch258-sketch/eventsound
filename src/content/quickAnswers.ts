@@ -76,12 +76,12 @@ export const quickAnswers = {
   lighting: {
     key: "event-lighting",
     question: "What does event lighting hire include?",
-    answer: "EventSound designs and hires lighting for conferences, corporate events, gala dinners, concerts and outdoor stages in Dublin and across Ireland. Every hire includes a lighting technician who programmes and operates the rig, and larger productions get a dedicated lighting designer. Fixtures run on Chamsys control and can be matched to your brand colours.",
+    answer: "EventSound designs and hires lighting for conferences, corporate events, gala dinners, concerts and outdoor stages in Dublin and across Ireland. Operated hire includes a lighting technician who programmes and operates the rig, and larger productions get a dedicated lighting designer. Fixtures run on Chamsys control and can be matched to your brand colours.",
     tableCaption: "Event lighting hire at a glance",
     facts: [
       { label: "Fixtures", value: "Moving heads, LED wash and uplighting, follow spots, pin spots, gobo projection and architectural lighting" },
       { label: "Control", value: "Chamsys MagicQ, programmed and tested before the event day" },
-      { label: "Crew", value: "A lighting technician with every hire; a dedicated lighting designer for larger productions" },
+      { label: "Crew", value: "A lighting technician on operated hire, or lighting delivered and collected without one; a dedicated lighting designer for larger productions" },
       { label: "Setup time", value: "Typically 4 to 8 hours before a standard corporate or conference event; festival stages and complex shows can need a full day" },
       { label: "Outdoor events", value: "Weatherproof fixtures with suitable power distribution" },
       { label: "Brand colours", value: "LED fixtures can be programmed to any colour" },

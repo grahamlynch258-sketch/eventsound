@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { execFileSync } from 'child_process';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -47,6 +48,84 @@ const staticRoutes = [
   { path: '/services/conference-av/limerick', priority: '0.7', changefreq: 'monthly' },
   { path: '/services/conference-av/athlone', priority: '0.7', changefreq: 'monthly' },
   ];
+
+// ── lastmod for the static routes, from git ─────────────────────────────────
+// Each route maps to the source file(s) that make up the page: the page
+// component and, where one exists, the content file only that page uses. The
+// newest committer date wins. Shared files (src/content/quickAnswers.ts, the
+// header, the footer) are left out on purpose, because one edit there would
+// make every page look changed. Where git cannot give a trustworthy date the
+// lastmod is left out, never guessed: no git, no history for the file, or a
+// shallow clone (which would give every file the same wrong date).
+const routeSources = {
+  '/': ['src/pages/Index.tsx', 'src/content/home.ts'],
+  '/services': ['src/pages/Services.tsx', 'src/content/services.ts'],
+  '/about': ['src/pages/About.tsx', 'src/content/about.ts'],
+  '/gallery': ['src/pages/Gallery.tsx'],
+  '/case-studies': ['src/pages/CaseStudies.tsx'],
+  '/reviews': ['src/pages/Reviews.tsx', 'src/content/testimonials.ts'],
+  '/faq': ['src/pages/FAQ.tsx', 'src/content/faqs.ts'],
+  '/contact': ['src/pages/Contact.tsx'],
+  '/health-and-safety': ['src/pages/HealthAndSafety.tsx'],
+  '/services/led-video-walls': ['src/pages/v2/LEDVideoWallsV2.tsx'],
+  '/services/av-production': ['src/pages/services/AVProduction.tsx'],
+  '/services/sound-hire': ['src/pages/services/AudioSystems.tsx'],
+  '/services/lighting-design': ['src/pages/services/LightingDesign.tsx'],
+  '/services/staging-pipe-drape': ['src/pages/services/StagingPipeDrape.tsx'],
+  '/services/event-production': ['src/pages/services/EventProduction.tsx'],
+  '/services/video-production': ['src/pages/services/VideoProduction.tsx'],
+  '/services/virtual-events': ['src/pages/services/VirtualEvents.tsx'],
+  '/services/conference-av-hire': ['src/pages/services/ConferenceAvHire.tsx'],
+  '/services/led-screen-hire': ['src/pages/v2/LEDScreenHireV2.tsx'],
+  '/services/musical-theatre': ['src/pages/v2/MusicalTheatreV2.tsx'],
+  '/services/led-walls/dublin': ['src/pages/locations/DublinLedWalls.tsx'],
+  '/services/led-walls/cork': ['src/pages/locations/CorkLedWalls.tsx'],
+  '/services/led-walls/galway': ['src/pages/locations/GalwayLedWalls.tsx'],
+  '/services/led-walls/belfast': ['src/pages/locations/BelfastLedWalls.tsx'],
+  '/services/led-walls/limerick': ['src/pages/locations/LimerickLedWalls.tsx'],
+  '/services/led-walls/athlone': ['src/pages/locations/AthaloneLedWalls.tsx'],
+  '/services/conference-av/dublin': ['src/pages/locations/DublinConferenceAV.tsx'],
+  '/services/conference-av/cork': ['src/pages/locations/CorkConferenceAV.tsx'],
+  '/services/conference-av/galway': ['src/pages/locations/GalwayConferenceAV.tsx'],
+  '/services/conference-av/belfast': ['src/pages/locations/BelfastConferenceAV.tsx'],
+  '/services/conference-av/limerick': ['src/pages/locations/LimerickConferenceAV.tsx'],
+  '/services/conference-av/athlone': ['src/pages/locations/AthaloneConferenceAV.tsx'],
+};
+
+function git(args) {
+  return execFileSync('git', args, {
+    cwd: path.join(__dirname, '..'),
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'ignore'],
+  }).trim();
+}
+
+function gitLastModifiedByRoute() {
+  const dates = new Map();
+  try {
+    if (git(['rev-parse', '--is-shallow-repository']) === 'true') {
+      console.warn('Warning: shallow git clone, so static pages get no lastmod');
+      return dates;
+    }
+    for (const [route, files] of Object.entries(routeSources)) {
+      let newest = 0;
+      for (const file of files) {
+        try {
+          const iso = git(['log', '-1', '--format=%cI', '--', file]);
+          const time = Date.parse(iso);
+          if (Number.isFinite(time) && time > newest) newest = time;
+        } catch {
+          // No history for this file: leave it out of the comparison.
+        }
+      }
+      if (newest) dates.set(route, new Date(newest).toISOString().split('T')[0]);
+    }
+  } catch {
+    console.warn('Warning: git is not available, so static pages get no lastmod');
+    return new Map();
+  }
+  return dates;
+}
 
 function canonicalPath(routePath) {
   if (routePath === '/') return '/';
@@ -119,12 +198,15 @@ async function generateSitemap() {
   const imageTags = urls => urls.map(url => `    <image:image>\n      <image:loc>${escapeXml(url)}</image:loc>\n    </image:image>\n`).join('');
 
   // Add static routes
+  const staticLastmod = gitLastModifiedByRoute();
   staticRoutes.forEach(route => {
         xml += '  <url>\n';
         xml += `    <loc>https://eventsound.ie${canonicalPath(route.path)}</loc>\n`;
-        if (route.path === '/gallery') xml += imageTags(galleryPhotos);
+        if (staticLastmod.has(route.path)) xml += `    <lastmod>${staticLastmod.get(route.path)}</lastmod>\n`;
         xml += `    <changefreq>${route.changefreq}</changefreq>\n`;
         xml += `    <priority>${route.priority}</priority>\n`;
+        // Image entries come after the standard tags, the order the sitemap format sets.
+        if (route.path === '/gallery') xml += imageTags(galleryPhotos);
         xml += '  </url>\n';
   });
 

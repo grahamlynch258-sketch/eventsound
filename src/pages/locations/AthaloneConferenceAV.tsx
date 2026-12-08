@@ -42,7 +42,7 @@ const AthaloneConferenceAV = () => {
       <Breadcrumb
         items={[
           { name: "Home", href: "/" },
-          { name: "Services", href: "/services" },
+          { name: "Services", href: "/services/" },
           { name: "Conference AV Hire", href: "/services/conference-av-hire/" },
           { name: "Athlone" },
         ]}
@@ -112,7 +112,7 @@ const AthaloneConferenceAV = () => {
           <div className="mt-12 text-center transition-transform duration-300 hover:scale-[1.04] cursor-default">
             <h3 className="text-xl font-semibold mb-2">Get a Quote for Conference AV in the Midlands</h3>
             <p className="text-muted-foreground mb-4 transition-transform duration-300 hover:scale-[1.04] cursor-default">From national conferences at Hodson Bay Hotel to corporate events at the Sheraton Athlone, EventSound delivers professional conference AV across Ireland's Midlands. Contact us with your event details for a quote within 24 hours.</p>
-            <Link to="/contact"><Button size="lg">Get a Quote</Button></Link>
+            <Link to="/contact/"><Button size="lg">Get a Quote</Button></Link>
           </div>
         </div>
       </div>

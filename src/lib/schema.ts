@@ -27,9 +27,11 @@ export interface LocalBusinessSchema {
 export interface ArticleSchema {
   headline: string;
   description: string;
-  image: string;
-  datePublished: string;
+  image?: string;
+  datePublished?: string;
   dateModified?: string;
+  /** Canonical URL of the page the article is the main content of. */
+  mainEntityOfPage?: string;
   author: {
     name: string;
     url?: string;
@@ -88,15 +90,27 @@ export function generateLocalBusinessSchema(data: LocalBusinessSchema): string {
   return JSON.stringify(schema);
 }
 
+// dateModified is never earlier than datePublished.
+function laterDate(published: string | undefined, modified: string | undefined): string | undefined {
+  if (!modified) return undefined;
+  if (!published) return modified;
+  const p = Date.parse(published);
+  const m = Date.parse(modified);
+  return Number.isFinite(p) && Number.isFinite(m) && m < p ? published : modified;
+}
+
 export function generateArticleSchema(data: ArticleSchema): string {
+  const modified = laterDate(data.datePublished, data.dateModified);
   const schema = {
     "@context": "https://schema.org",
     "@type": "Article",
     "headline": data.headline,
     "description": data.description,
-    "image": data.image,
-    "datePublished": data.datePublished,
-    ...(data.dateModified && { "dateModified": data.dateModified }),
+    // Empty image or date values are left out rather than written as "".
+    ...(data.image && { "image": data.image }),
+    ...(data.datePublished && { "datePublished": data.datePublished }),
+    ...(modified && { "dateModified": modified }),
+    ...(data.mainEntityOfPage && { "mainEntityOfPage": { "@type": "WebPage", "@id": data.mainEntityOfPage } }),
     "author": {
       "@type": data.author.type ?? (data.author.url ? "Organization" : "Person"),
       "name": data.author.name,

@@ -52,4 +52,11 @@ describe("page ownership", () => {
     expect(header).toContain('{ to: "/services/av-production/", label: "AV Hire"');
     expect(header).toContain('{ to: "/services/event-production/", label: "Event Production"');
   });
+
+  it("links the LED screen hire page from the menu and the footer", () => {
+    const header = read("src/components/site/SiteHeader.tsx");
+    const footer = read("src/components/site/SiteFooter.tsx");
+    expect(header).toContain('{ to: "/services/led-screen-hire/", label: "LED Screen & TV Hire"');
+    expect(footer).toMatch(/to="\/services\/led-screen-hire\/"[^>]*>LED Screen & TV Hire</);
+  });
 });

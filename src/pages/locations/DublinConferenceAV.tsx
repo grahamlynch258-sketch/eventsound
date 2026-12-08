@@ -12,7 +12,7 @@ import { Breadcrumb } from "@/components/site/Breadcrumb";
 const DublinConferenceAV = () => {
   const faqs = [
     { question: "What does conference AV cost in Dublin?", answer: "Conference AV requirements vary significantly between events, so we provide bespoke quotations rather than fixed prices. A small training day with a lectern mic and PA will cost considerably less than a 500-delegate plenary with multiple radio microphones, front lighting, confidence monitors, and livestreaming. Contact us with your event details — date, venue, audience size, and requirements — and we'll provide a detailed, transparent quote within 24 hours." },
-    { question: "Do you provide technicians for the full duration of the event?", answer: "Yes. Every conference AV booking includes an on-site technician who is present from setup through to teardown. They manage sound levels, microphone handovers, presentation switching, and any technical issues that arise. For multi-day conferences or complex multi-room setups, we provide additional technical staff as needed." },
+    { question: "Do you provide technicians for the full duration of the event?", answer: "Yes. Operated conference AV includes an on-site technician who is present from setup through to teardown. They manage sound levels, microphone handovers, presentation switching, and any technical issues that arise. For multi-day conferences or complex multi-room setups, we provide additional technical staff as needed." },
     { question: "Can you support hybrid conferences with remote attendees?", answer: "Yes. We provide livestreaming capability including camera feeds, encoding equipment, and integration with Zoom, Microsoft Teams, and dedicated streaming platforms. Remote delegates can participate in real time with high-quality audio and video from the conference room. We can also provide recording for on-demand playback after the event." },
     { question: "How far in advance should I book conference AV in Dublin?", answer: "We recommend booking at least 2 to 4 weeks before your event, though we can often accommodate shorter lead times depending on equipment availability. For large-scale conferences or events during peak periods (September to November, January to March), earlier booking is advisable. Contact us as soon as you have your event dates confirmed." },
   ];
@@ -25,8 +25,8 @@ const DublinConferenceAV = () => {
   ] });
 
   useSeo({
-    title: "Conference AV Services Dublin | Event Sound & AV Hire | EventSound",
-    description: "Conference AV hire in Dublin. PA systems, LED screens, confidence monitors, lighting & live streaming for corporate conferences & seminars. Same-day quotes available.",
+    title: "Conference AV Services Dublin | EventSound",
+    description: "Conference AV hire in Dublin. PA systems, LED screens, confidence monitors, lighting & live streaming for corporate conferences & seminars. Quotes within 24 hours.",
     canonical: "https://eventsound.ie/services/conference-av/dublin/",
     ogTitle: "Conference AV Services Dublin | EventSound",
     ogDescription: "Professional conference AV services in Dublin. Radio mics, PA systems, front lighting, livestreaming & on-site technicians.",
@@ -42,7 +42,7 @@ const DublinConferenceAV = () => {
       <Breadcrumb
         items={[
           { name: "Home", href: "/" },
-          { name: "Services", href: "/services" },
+          { name: "Services", href: "/services/" },
           { name: "Conference AV Hire", href: "/services/conference-av-hire/" },
           { name: "Dublin" },
         ]}
@@ -76,7 +76,7 @@ const DublinConferenceAV = () => {
             Beyond the core audio and lighting, we provide display screens or projection for presentations, confidence monitors positioned where presenters can see their slides without turning away from the audience, and long-range clickers so speakers can advance slides from anywhere on stage. For hybrid conferences, we add livestreaming capability with encoding equipment and integration with platforms like Zoom, Teams, or dedicated streaming services.
           </p>
           <p className="text-muted-foreground transition-transform duration-300 hover:scale-[1.04] cursor-default">
-            Every conference AV booking includes an on-site technician who manages all equipment throughout your event. They handle setup, sound checks, microphone handovers between speakers, and troubleshooting. You focus on your content — we handle the technology.
+            Operated conference AV includes an on-site technician who manages all equipment throughout your event. They handle setup, sound checks, microphone handovers between speakers, and troubleshooting. You focus on your content — we handle the technology.
           </p>
 
           <h2 className="text-2xl font-semibold transition-transform duration-300 hover:scale-[1.05] cursor-default">Conference AV for Dublin's Corporate Market</h2>
@@ -132,7 +132,7 @@ const DublinConferenceAV = () => {
           <div className="mt-12 text-center transition-transform duration-300 hover:scale-[1.04] cursor-default">
             <h3 className="text-xl font-semibold mb-2">Get a Quote for Conference AV in Dublin</h3>
             <p className="text-muted-foreground mb-4 transition-transform duration-300 hover:scale-[1.04] cursor-default">Whether you need a simple PA and lectern mic for a hotel meeting room or a full multi-room conference setup with livestreaming and IMAG at the Convention Centre Dublin, EventSound can help. Contact us with your event brief and we'll provide a detailed quote within 24 hours.</p>
-            <Link to="/contact"><Button size="lg">Get a Quote</Button></Link>
+            <Link to="/contact/"><Button size="lg">Get a Quote</Button></Link>
           </div>
         </div>
       </div>

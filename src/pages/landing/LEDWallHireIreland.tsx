@@ -20,7 +20,7 @@ export default function LEDWallHireIreland() {
         <p className="text-xl text-muted-foreground max-w-2xl mx-auto mb-8">
           EventSound supplies, installs, and operates high-resolution LED video walls for conferences, corporate events, product launches, and live shows across Ireland. Unilumin panels, custom sizes, and experienced operators included.
         </p>
-        <Link to="/contact"><Button size="lg" className="text-lg px-8 py-6">Get Your Free Quote →</Button></Link>
+        <Link to="/contact/"><Button size="lg" className="text-lg px-8 py-6">Get Your Free Quote →</Button></Link>
         <p className="text-sm text-muted-foreground mt-3">Response within 24 hours. No obligation.</p>
       </section>
 
@@ -85,7 +85,7 @@ export default function LEDWallHireIreland() {
           <p className="text-lg text-muted-foreground max-w-xl mx-auto mb-8">
             Tell us your event date, venue, and screen requirements. We'll design a custom LED wall solution and quote within 24 hours.
           </p>
-          <Link to="/contact"><Button size="lg" className="text-lg px-8 py-6">Get Your Free Quote →</Button></Link>
+          <Link to="/contact/"><Button size="lg" className="text-lg px-8 py-6">Get Your Free Quote →</Button></Link>
         </div>
       </section>
     </LandingShell>

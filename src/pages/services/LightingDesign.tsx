@@ -1,5 +1,6 @@
 import { cdnImage } from "@/lib/imageCdn";
 import { PageShell } from "@/components/site/PageShell";
+import { RelatedGuides } from "@/components/site/RelatedGuides";
 import { PageHeader } from "@/components/site/PageHeader";
 import { QuickAnswer } from "@/components/site/QuickAnswer";
 import { quickAnswers } from "@/content/quickAnswers";
@@ -22,7 +23,7 @@ export default function LightingDesign() {
   const faqs = [
     { question: "What types of event lighting do you provide?", answer: "We provide stage lighting, uplighting, wash lighting, moving heads, follow spots, architectural lighting, LED festoon, and custom mood lighting. Our inventory covers everything from intimate corporate dinners to large outdoor festival stages." },
     { question: "Can you light outdoor events and festivals?", answer: "Absolutely. We have weatherproof fixtures and extensive experience lighting outdoor stages, festival grounds, and open-air venues across Ireland. All our outdoor setups include appropriate power distribution and safety measures." },
-    { question: "Do you provide a lighting designer for my event?", answer: "Yes — every lighting hire includes an experienced lighting technician who will program and operate the rig throughout your event. For larger productions, we provide a dedicated lighting designer who works with you on the creative vision." },
+    { question: "Do you provide a lighting designer for my event?", answer: "Yes — operated lighting hire includes an experienced lighting technician who will program and operate the rig throughout your event. Lighting can also be delivered and collected without a technician. For larger productions, we provide a dedicated lighting designer who works with you on the creative vision." },
     { question: "How does lighting design affect the audience experience?", answer: "Lighting sets the mood, directs attention, and creates atmosphere. Good lighting design can transform a plain venue into an immersive experience, improve video and photography quality, and keep audiences engaged throughout the event." },
     { question: "How early do you need to set up stage lighting?", answer: "Typically 4-8 hours before the event for a standard corporate or conference setup. Festival stages and complex productions may require a full day. We always coordinate load-in schedules with your venue and other suppliers." },
     { question: "Can you match lighting to our brand colours?", answer: "Yes — LED fixtures can be programmed to any colour. We regularly match lighting to corporate brand guidelines, event themes, and sponsor requirements. Just share your brand colours, and we will programme them into the rig." }
@@ -148,6 +149,8 @@ export default function LightingDesign() {
               ))}
             </StaggerContainer>
           </div>
+
+          <RelatedGuides route="/services/lighting-design" />
 
           <div className="mt-12 text-center transition-transform duration-300 hover:scale-[1.04] cursor-default">
             <h3 className="text-xl font-semibold mb-2">Need Lighting for Your Event?</h3>
