@@ -23,24 +23,26 @@ Create the enquiry funnel in this order:
 1. `cta_click` with `cta_type=quote`
 2. `quote_form_view`
 3. `quote_form_start`
-4. `quote_form_step_complete` with `step=1`
-5. `quote_form_step_complete` with `step=2`
-6. `quote_form_submit_attempt`
-7. `quote_form_submit`
+4. `quote_form_submit_attempt`
+5. `quote_form_submit`
+
+The form has been a single page since December 2026, so the step events (`quote_form_step_view`, `quote_form_step_complete`, `quote_form_back`) and the `step` tag are no longer sent. A funnel built on them needs those two steps removed.
 
 Diagnostic events:
 
-- `quote_form_step_view`
-- `quote_form_back`
-- `quote_form_validation_error`
+- `quote_form_validation_error` (`field_group` lists what was missing: `event_date`, `message`, `contact`)
 - `quote_form_abandon`
-- `quote_form_submit_error`
+- `quote_form_submit_error` (`status` is the server's answer, or `network`)
+- `quote_form_captcha_error` (`captcha_error` is Cloudflare's code; the enquiry still sends)
+- `quote_form_fallback` (`fallback` is `email` or `phone`: the visitor used the offer shown after a failed send)
 
 Useful Clarity tags:
 
 - `form_context`
-- `step`
 - `field_group`
+- `status`
+- `captcha_error`
+- `human_check` (on `quote_form_submit`: `passed`, or why the check had not passed)
 - `cta_type`
 - `cta_location`
 - `page_path`

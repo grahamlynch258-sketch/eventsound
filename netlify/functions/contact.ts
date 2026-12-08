@@ -6,6 +6,9 @@ const rateLimitStore = new Map<string, { count: number; resetTime: number }>();
 const RATE_LIMIT_WINDOW = 60 * 60 * 1000;
 const MAX_REQUESTS_PER_WINDOW = 5;
 const MAX_FIELD_LENGTH = 2_000;
+// An enquiry whose human check did not pass is still accepted (see the
+// handler), but only from a page that was open at least this long.
+const MIN_UNVERIFIED_FORM_MS = 3_000;
 
 function checkRateLimit(ip: string): boolean {
   const now = Date.now();
@@ -85,23 +88,41 @@ export const handler: Handler = async (event) => {
       return { statusCode: 429, body: JSON.stringify({ error: "Too many requests. Please try again later." }) };
     }
 
-    if (process.env.TURNSTILE_SECRET_KEY) {
-      if (!turnstileToken) {
-        return { statusCode: 400, body: JSON.stringify({ error: "CAPTCHA verification required" }) };
-      }
-      if (!(await verifyTurnstile(turnstileToken, clientIp))) {
-        return { statusCode: 400, body: JSON.stringify({ error: "CAPTCHA verification failed" }) };
-      }
+    // Checked before the human check, because that check uses up its token:
+    // a visitor who fixes a typo must not come back with a spent one.
+    if (!message) {
+      return { statusCode: 400, body: JSON.stringify({ error: "Please add a few details about what you need." }) };
     }
-
-    if (!name || !email || !message || !venue || !eventType || !servicesNeeded || (!eventDate && !eventDateTbc)) {
-      return { statusCode: 400, body: JSON.stringify({ error: "Missing required event details" }) };
+    if (!email && !phone) {
+      return { statusCode: 400, body: JSON.stringify({ error: "Please add an email address or a phone number so we can reply." }) };
     }
-
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
+    if (email && !emailRegex.test(email)) {
       return { statusCode: 400, body: JSON.stringify({ error: "Invalid email address" }) };
     }
+
+    // The human check must never cost a real enquiry (owner, 8 Dec 2026). When
+    // it has not passed, the enquiry is still sent and the email says so, as
+    // long as the page itself reported the state of its check and had been
+    // open for a few seconds. Posts that carry neither (the old form, or a
+    // script posting straight to this address) are refused as before.
+    let humanCheck = "Not set up";
+    if (process.env.TURNSTILE_SECRET_KEY) {
+      if (turnstileToken && (await verifyTurnstile(turnstileToken, clientIp))) {
+        humanCheck = "Passed";
+      } else {
+        const reported = clean(rawBody.captcha_status).replace(/[^a-z0-9_]/gi, "").slice(0, 40);
+        const elapsedMs = typeof rawBody.elapsed_ms === "number" ? rawBody.elapsed_ms : 0;
+        if (!reported || elapsedMs < MIN_UNVERIFIED_FORM_MS) {
+          return {
+            statusCode: 400,
+            body: JSON.stringify({ error: turnstileToken ? "CAPTCHA verification failed" : "CAPTCHA verification required" }),
+          };
+        }
+        humanCheck = `NOT passed (${turnstileToken ? "token refused" : "no token"}; the page reported: ${reported})`;
+      }
+    }
+    const unverified = humanCheck.startsWith("NOT");
 
     const landingPage = clean(attribution.landing_page);
     const referrer = clean(attribution.referrer);
@@ -127,17 +148,21 @@ export const handler: Handler = async (event) => {
     });
 
     const display = (value: string, fallback = "Not provided") => value || fallback;
+    // Questions the one-page form no longer asks: shown only when answered.
+    const optional = (label: string, value: string): string[][] => (value ? [[label, value]] : []);
     const row = (label: string, value: string) =>
       `<tr><td style="padding:8px;font-weight:bold;border-bottom:1px solid #eee;white-space:nowrap">${escapeHtml(label)}</td><td style="padding:8px;border-bottom:1px solid #eee;overflow-wrap:anywhere">${escapeHtml(value)}</td></tr>`;
 
-    const eventDateDisplay = eventDateTbc ? "Not confirmed yet" : eventDate;
+    const eventDateDisplay = eventDateTbc ? "Not confirmed yet" : display(eventDate, "Not given");
     const rows: string[][] = [
-      ["Name", name], ["Email", email], ["Phone", display(phone)], ["Company", display(company)],
-      ["Preferred Response", display(contactPreference)], ["Event Type", eventType], ["Event Date", eventDateDisplay],
-      ["Venue / Town", venue], ["Audience Size", display(audienceSize, "Not specified")],
-      ["Services Needed", servicesNeeded], ["Budget Range", display(budgetRange, "Not confirmed")],
-      ["Quote / Decision Deadline", display(decisionDeadline)], ["Stated Lead Source", display(leadSource, "Unknown")],
+      ["Name", display(name, "Not given")], ["Email", display(email, "Not given")], ["Phone", display(phone, "Not given")],
+      ...optional("Company", company), ...optional("Preferred Response", contactPreference),
+      ["Event Date", eventDateDisplay], ...optional("Event Type", eventType),
+      ["Services Needed", display(servicesNeeded, "Not chosen")], ["Venue / Town", display(venue, "Not given")],
+      ...optional("Audience Size", audienceSize), ...optional("Budget Range", budgetRange),
+      ...optional("Quote / Decision Deadline", decisionDeadline), ...optional("Stated Lead Source", leadSource),
       ...(aiSource ? [["AI source", aiSource]] : []),
+      ["Human check", humanCheck],
       ["Form Context", formContext], ["Submitting Page", display(landingPage, "Unavailable")],
       ["Referrer", display(referrer, "Unavailable")], ["First Landing Page", display(firstLandingPage, "Unavailable")],
       ["First Referrer", display(firstReferrer, "Unavailable")], ["First Touch At", display(firstTouchAt, "Unavailable")],
@@ -164,10 +189,10 @@ export const handler: Handler = async (event) => {
     await transporter.sendMail({
       from: process.env.EMAIL_FROM,
       to: process.env.EMAIL_TO,
-      subject: `New Enquiry from ${name} — ${eventType}`,
+      subject: `New Enquiry from ${name || "a website visitor"}${eventType || servicesNeeded ? ` — ${eventType || servicesNeeded}` : ""}${unverified ? " (human check not passed)" : ""}`,
       text: textContent,
       html: htmlContent,
-      replyTo: email,
+      ...(email ? { replyTo: email } : {}),
     });
 
     return { statusCode: 200, body: JSON.stringify({ success: true }) };

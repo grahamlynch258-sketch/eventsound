@@ -47,7 +47,7 @@ const Contact = () => {
 
           <div className="order-1 rounded-xl border border-accent/30 bg-card/40 p-5 shadow-lg md:p-8 lg:order-2">
             <h2 className="text-2xl font-semibold">Request a tailored quote</h2>
-            <p className="mb-6 mt-2 text-sm text-muted-foreground">Fields marked * are required. If your date is not confirmed yet, you can tell us that.</p>
+            <p className="mb-6 mt-2 text-sm text-muted-foreground">Only the event date and a few details are needed, plus an email address or phone number so we can reply.</p>
             <ContactForm
               defaultServices={requestedService ? [requestedService] : []}
               formContext={requestedService || "General enquiry"}
