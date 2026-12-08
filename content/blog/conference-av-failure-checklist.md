@@ -1,94 +1,94 @@
 ---
 slug: conference-av-failure-checklist
-title: "The Conference AV Failure Checklist: What We Eliminate Before Doors Open"
+title: "Conference AV Failure Checklist: What to Test Before Doors Open"
 meta_title: "Conference AV Checklist: What to Test Before Doors Open"
-meta_description: "The AV failure checklist we run before every conference: microphones, playback, streaming, power and backups, plus the checks that catch each fault early."
-excerpt: "Conference AV fails in predictable places. Here is the checklist that eliminates each one before doors open, plus the questions that show whether your supplier runs one too."
+meta_description: "What goes wrong with conference AV and how to check it: microphones, playback, streaming, power and running order, plus questions to ask your supplier."
+excerpt: "Conference AV fails in six predictable places. Here is what to test in each one before doors open, and the questions that show whether your supplier covers it."
 category: Conference AV
 tags: [conference-av, av-checklist, contingency]
 primary_keyword: av checklist conference
 featured_image: ""
-featured_image_alt: "[TAILOR: real photo + specific alt text]"
+featured_image_alt: ""
 author: Graham Lynch
-published_at: 2026-09-14
+published_at: 2027-01-05
 ---
 
-Conference AV rarely fails in exotic ways. It fails in the same handful of places, event after event: a microphone, a presentation, a signal path, an internet connection, a socket, a running order that changed after the last email. That predictability is the good news. A failure you can name in advance is a failure you can eliminate in advance. This is the thinking behind our [conference AV hire](/services/conference-av-hire/) and the wider [event production](/services/event-production/) work it sits inside. Name every likely fault, then remove each one before doors open with a test, a spare or a person.
+Conference AV fails in the same six places, event after event: microphones, presentations, signal paths, streaming, power and a running order that changed after the last email. Each one can be tested before doors open. For every failure below there is a check, a spare or a person who owns it, and that is what to ask your supplier to show you.
 
-Use this two ways. As a working AV checklist for your conference, and as a set of questions that reveals whether the supplier you're about to book runs one of their own.
+Use this as a working checklist for your own conference, and as a set of questions for the company you are about to book. If you are still choosing, our [conference AV hire](/services/conference-av-hire/) page shows what a conference package covers.
 
-## The six places conference AV fails
+## Where does conference AV usually fail?
 
-Twenty-plus years of show mornings reduce the list to six clusters.
+It fails in six clusters: microphones, playback, signal paths, streaming and remote speakers, power, and the programme itself. Most of these are not exotic faults. They are small, known problems that nobody tested until it was too late.
 
-### 1. Microphones
+The table is the short version. The "when" column matters as much as the "what", because most of these checks are worthless if they first happen after doors open.
 
-The classic failure is audio. A radio microphone dying mid-sentence, two channels clashing on the same frequency, a lavalier rustling under a lanyard. An audience forgives a slide glitch. It won't forgive ten minutes of inaudible keynote.
-
-What eliminates it: spare radio microphones rigged and ready at the side of the stage, with a technician in the room who can swap a faulty unit in minutes. Usually between speakers, sometimes mid-panel. Frequency coordination and battery discipline at setup shrink the odds. The spares remove the consequence. Headroom matters too. Our Shure and Sennheiser rigs support 30+ simultaneous channels, so a surprise panellist is a patch, not a crisis.
-
-> [TAILOR: a real save — an event where a mic was swapped live, and how quickly]
-
-### 2. Presentations and playback
-
-Every technician can recite the greatest hits: the video missing its codec, fonts reflowing on a different laptop, a 4:3 deck on a 16:9 screen, embedded audio nobody routed to the PA.
-
-What eliminates it: every presentation tested on the actual show machine before the programme starts. Not glanced at. Opened, stepped through, videos played at level. Critical playback carries backup equipment, so the machine itself is never a single point of failure. The organiser's half of the bargain is collecting decks the day before. Day-of USB surprises are where this discipline goes to die.
-
-### 3. Signal paths and screens
-
-Between a laptop and a screen sit cables, adapters, switchers and scalers, and any one of them can take the stage dark mid-session.
-
-What eliminates it: the full path tested end to end at build, every input and every screen, with backups on the links the show can't lose. One controlled playback position beats a relay of laptop handovers at the lectern every time.
-
-### 4. Streaming and remote speakers
-
-Hybrid is where small faults become public ones: the stream that buffers at the sponsor's segment, the remote keynote who can't connect at 8.50am.
-
-What eliminates it: dedicated connectivity, never venue guest wifi. We run redundant internet (a wired line plus bonded cellular backup) and recommend a minimum 10Mbps dedicated upload for any livestream. Remote presenters get a test call in advance on the platform the event will actually use. Our [guide to streaming an AGM or town hall](/blog/agm-town-hall-live-streaming/) goes through the connection and platform decisions in detail.
-
-### 5. Power
-
-The unglamorous one. A rig sharing a circuit with the catering urns, a breaker tripping mid-morning, a vital socket switched off by a wall panel nobody noticed.
-
-What eliminates it: power mapped before show day, with loads spread across known circuits and the sockets behind the stage treated as production infrastructure, not conveniences. (Site visits are free for confirmed bookings.)
-
-### 6. The programme itself
-
-The last failure point has nothing to do with hardware. It's the gap between the printed programme and what actually happens: the surprise video, the extra panellist without a microphone, the award category nobody mentioned to the desk.
-
-What eliminates it: the AV team holding the current run of show, channel and input headroom built into the rig, and one person on the organiser's side empowered to feed changes to the desk as they happen.
-
-## The conference AV checklist
-
-Here's the list in working form. The "when" column matters as much as the "what". Most of these checks are worthless if they first happen after doors.
-
-| Failure | What eliminates it | When |
+| Failure | What prevents it | When |
 |---|---|---|
-| Radio mic dies live | Spare mics rigged, technician swaps in minutes | Setup + live |
+| Radio mic dies live | Spare mics rigged at the stage, someone who can swap one in minutes | Setup and live |
 | Frequency clash | Channels coordinated across the whole rig | Setup |
 | Presenter inaudible at the back | PA coverage walked and checked from the worst seat | Build |
-| Video will not play, fonts break | Every deck tested on the show machine | Before the programme starts |
+| Video will not play, fonts break | Every deck opened on the show machine | Before the programme |
 | Wrong aspect ratio | Content checked against the actual screen | Day before |
 | Laptop handover chaos | One playback machine, decks preloaded | Day before |
 | Screen drops mid-session | Signal path tested end to end, backups on critical links | Build |
-| Stream buffers or drops | Wired internet + bonded cellular, 10Mbps+ dedicated upload | Site visit + build |
+| Stream buffers or drops | Dedicated internet with a backup path | Site visit and build |
 | Remote speaker cannot join | Test call on the event platform | Days before |
 | Power trips | Supply mapped, rig on known circuits | Site visit |
-| Surprise programme changes | Live run of show at the desk, channel headroom | Ongoing |
+| Surprise programme changes | Current running order at the desk | Ongoing |
 | Fault with no owner | Named technician in the room throughout | Show day |
 
-> [TAILOR: one or two real catches — faults found at rehearsal or before doors at a named event, and what would have happened otherwise]
+## How do you stop microphone failures?
 
-## What show morning looks like when this works
+Audio is the classic failure. A radio microphone dies mid-sentence, two channels clash on one frequency, or a lavalier rustles against a lanyard. An audience forgives a slide glitch. It will not forgive ten minutes of an inaudible keynote.
 
-By the time doors open, the interesting part of the day has already happened: rig built and tested against the room, decks opened on the show machine, microphones checked on real voices, the stream proven on its backup path as well as its main one. The technicians stay through the programme, because eliminating failures isn't the same as being unable to respond to one. What remains, ideally, is boredom. The production kind, which your delegates experience as things simply working.
+Three things cut the risk. Frequencies are coordinated at setup, so channels do not fight each other. Batteries are fresh at the start of the day and swapped on a schedule. And spare radio microphones sit rigged and ready beside the stage, with someone in the room who can swap a faulty unit between speakers.
 
-> [TAILOR: photo — backstage spares, the mic rack or the desk at a real conference, with venue]
+Headroom helps too. Our Shure and Sennheiser wireless rigs support 30+ simultaneous channels, so a surprise panellist is a patch, not a crisis.
 
-## Questions that tell you whether your supplier runs one
+## How do you stop presentations failing on the day?
 
-You don't need to run these checks yourself. You need a supplier who can answer the following without pausing:
+Every technician can recite the greatest hits: the video missing its codec, fonts reflowing on a different laptop, a 4:3 deck on a 16:9 screen, embedded audio nobody routed to the PA.
+
+The fix is dull. Every presentation is opened, stepped through and played at level on the actual show machine before the programme starts. Not glanced at. Critical playback should have a backup machine, so no single laptop can stop the show.
+
+Your half of the bargain is to collect decks the day before and set a cut-off. Day-of USB sticks are where this discipline goes to die. One controlled playback position beats a relay of laptop handovers at the lectern.
+
+## How do you check the signal path to the screens?
+
+Between a laptop and a screen sit cables, adapters, switchers and scalers. Any one of them can take the stage dark mid-session.
+
+Ask for the full path to be tested end to end at build: every input, every screen, every presenter position. Put backups on the links the show cannot lose. Then check content against the screen itself. A wall or screen has a fixed shape, and slides built for another shape will be cropped or letterboxed.
+
+## What does a reliable livestream or remote speaker need?
+
+Hybrid is where small faults become public ones: the stream that buffers during the sponsor segment, or the remote keynote who cannot connect at 8.50am.
+
+Never rely on venue guest wifi. A stream needs its own connection. We run redundant internet, a wired line plus bonded cellular backup, and recommend a minimum 10Mbps dedicated upload for any livestream. Remote presenters should do a test call in advance, on the platform the event will really use, not a different one.
+
+Our [guide to technical briefs for conference AV](/blog/conference-av-technical-brief/) covers how to write these requirements down so every bidder prices the same thing.
+
+## What power checks matter?
+
+Power is the unglamorous one. A rig sharing a circuit with the catering urns, a breaker tripping mid-morning, a socket behind the stage switched off by a wall panel nobody noticed.
+
+Map the supply before show day. Know which circuits feed the AV, keep the rig off the kitchen circuits, and treat the sockets near the stage as production infrastructure. This is easiest on a site visit, and our site visits are free for confirmed bookings.
+
+## How do you handle running order changes?
+
+The last failure point has nothing to do with hardware. It is the gap between the printed programme and what actually happens: the surprise video, the extra panellist without a microphone, the award category nobody mentioned to the desk.
+
+The AV team needs the current running order, not the version from three weeks ago. They also need spare channels and inputs in the rig. And one person on your side should be allowed to feed changes to the desk as they happen.
+
+## What should show morning look like?
+
+By the time doors open, the interesting part of the day has already happened. The rig is built and tested against the room. Decks have been opened on the show machine. Microphones have been checked on real voices. The stream has been proven on its backup path as well as its main one.
+
+A technician then stays through the programme, because preventing failures is not the same as being unable to respond to one. What remains, ideally, is boredom: the kind your delegates experience as things simply working.
+
+## Which questions show whether your supplier covers this?
+
+You do not have to run these checks yourself. You need a supplier who can answer the following without pausing:
 
 - What spares are in the room on the day, and how fast can they be swapped?
 - Which systems have backups, and which single failure would actually stop the show?
@@ -96,8 +96,10 @@ You don't need to run these checks yourself. You need a supplier who can answer 
 - What is the streaming plan if the venue internet fails?
 - Who is physically in the room while the programme runs?
 
-Vague answers usually mean contingency was priced out of the quote. That's a pattern we unpack in [what actually drives conference AV costs](/blog/conference-av-costs-explained/).
+The last question matters because of how hire is sold. Our standard is operated hire: delivery, installation, a technician on site and collection. Hire without a technician exists too, and it can suit some events. But then the checks above fall to you or your venue, and someone must be named as owner of every fault.
+
+Vague answers often mean contingency was cut out of the quote. Our [guide to comparing AV quotes](/blog/compare-av-quotes-guide/) shows how to spot what has been left out. EventSound quotes are all-inclusive, covering equipment, delivery, installation, on-site operation and breakdown, so there are no hidden extras to find later.
 
 ## Before your next conference
 
-If the event matters enough to need a checklist, it matters enough to share early. Send us your venue, format and running order and we'll review it for AV dependencies: the microphone counts, changeovers, streams and single points of failure hiding inside it. EventSound is owner-led, with 35+ years of event production across Ireland. [Talk to us about your conference](/contact/).
+If the event matters enough to need a checklist, it matters enough to share early. Send us your venue, format and running order and we will talk it through with you. EventSound is owner-led, with 35+ years of event production experience across Ireland. [Talk to us about your conference](/contact/).

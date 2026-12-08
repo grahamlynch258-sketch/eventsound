@@ -1,139 +1,123 @@
 ---
 slug: pixel-pitch-explained
-title: "Pixel Pitch Without the Jargon: Specifying an LED Wall by Viewing Distance"
-meta_title: Pixel Pitch Explained: LED Viewing Distance | EventSound
-meta_description: Pixel pitch in plain English: what the millimetre number means, the viewing-distance rule of thumb, and how to choose between 1.9mm and 3.9mm LED panels.
-excerpt: The viewing-distance rule of thumb, what pitch does to resolution and cost, and how to choose between 1.9mm and 3.9mm panels without paying for detail nobody can see.
+title: "Pixel Pitch Explained: Which Pitch Do You Need for Your Viewing Distance?"
+meta_title: "Pixel Pitch Explained: Viewing Distance Guide | EventSound"
+meta_description: "Pixel pitch in plain English: what the millimetre number means, the viewing-distance rule of thumb, and how to choose between 1.9mm and 3.9mm LED panels."
+excerpt: "The viewing-distance rule of thumb, what pitch does to resolution and cost, and how to choose a pitch without paying for detail nobody can see."
 category: LED Walls
 tags: [led-walls, pixel-pitch, viewing-distance]
 primary_keyword: pixel pitch explained
 featured_image: ""
-featured_image_alt: "[TAILOR: close-up photo of an LED panel surface where individual pixels are visible, ideally two pitches side by side, with specific alt text]"
+featured_image_alt: ""
 author: Graham Lynch
-published_at: 2026-09-17
+published_at: 2027-01-26
 ---
 
-Here's the rule of thumb that settles most pixel pitch questions: the minimum comfortable viewing distance in metres roughly equals the pixel pitch in millimetres. A 2.6mm wall looks solid from about 2.6 metres. A 3.9mm wall wants closer to four. If your nearest viewer stands further back than that, they can't see individual pixels, and paying for a finer pitch buys detail nobody in the room can perceive. This guide is pixel pitch explained without the jargon: what the number actually measures, where the rule of thumb bends, what pitch does to resolution and cost, and how to specify an [LED video wall](/services/led-video-walls/) from your room rather than from a spec sheet.
+Pixel pitch is the distance between the centres of two neighbouring pixels on an LED screen, measured in millimetres. The rule of thumb: your nearest viewer should stand at least as many metres away as the pitch has millimetres. A 2.6mm wall looks solid from about 3 metres, and a 3.9mm wall from about 4 metres. Nearer than that, people start to see individual dots. Further back, a finer pitch costs more and shows nothing extra. So choose the coarsest pitch your nearest viewer allows. The rest of this guide shows how to apply that to your room when you hire an [LED video wall](/services/led-video-walls/).
 
-## What pixel pitch actually is
+## What is pixel pitch?
 
-An LED wall is a grid of tiny lights, and pixel pitch is simply the distance from the centre of one pixel to the centre of the next, measured in millimetres. A 2.6mm pitch means the pixels sit 2.6mm apart. Smaller number, tighter grid, more detail packed into every square metre.
+An LED wall is a grid of tiny lights. Pixel pitch is the gap from the centre of one light to the centre of the next. A 2.6mm pitch means the lights sit 2.6mm apart. A smaller number means a tighter grid and more detail in every square metre.
 
-The useful comparison is print. A magazine page and a motorway billboard can carry the same photograph. The billboard just uses far bigger dots, because nobody reads it from half a metre away. LED pitch works on exactly the same logic. The further away your audience is, the coarser the grid can be before anyone notices.
+Think of a magazine page and a motorway billboard. Both can carry the same photograph, but the billboard uses far bigger dots because nobody reads it from half a metre away. LED pitch works the same way. The further away your audience, the coarser the grid can be before anyone notices.
 
-That's the whole concept. Everything else in an LED wall specification (resolution, cost, content requirements) follows from that one distance-versus-detail trade.
+## Which pixel pitch do I need for my viewing distance?
 
-## The viewing-distance rule of thumb, and where it bends
+The shorthand is: **minimum comfortable viewing distance in metres is roughly the pixel pitch in millimetres.** Here it is for the range of pitches we hire, 1.9mm to 3.9mm.
 
-The industry shorthand: **minimum viewing distance in metres ≈ pixel pitch in millimetres.** Applied to the pitches we stock:
-
-| Pixel pitch | Rule-of-thumb minimum viewing distance | Where it typically fits |
+| Pixel pitch | Nearest viewer, rule of thumb | Safer distance for small text (about twice that) |
 |---|---|---|
-| 1.9mm | ~2m | Exhibition stands, small rooms, anywhere people walk right up to the screen |
-| 2.6mm | ~2.5–3m | Conferences, awards nights, stage and theatre backdrops (the workhorse pitch) |
-| 3.9mm | ~4m | Bigger rooms and outdoor stages where the audience starts further back |
+| 1.9mm | about 2 m | about 4 m |
+| 2.6mm | about 3 m | about 5 m |
+| 3mm (P3) | about 3 m | about 6 m |
+| 3.9mm | about 4 m | about 8 m |
 
-Coarser pitches than these exist for large outdoor sites viewed from far away. But 1.9mm to 3.9mm covers the events we build for.
+Distances are rounded to the nearest metre.
 
-Be clear about what this rule is: a field-tested approximation, not a law of optics. It marks the distance where individual pixels stop being obvious to a typical viewer, not the distance where the image is at its absolute finest. Some integrators quote a stricter figure of two to three times the pitch for "critical" viewing of fine text and detailed graphics. Eyesight, brightness and content all shift the line a little.
+This is a rule of thumb, not a law of optics. It marks roughly where pixels stop being obvious to a typical viewer. Eyesight, brightness and content all move the line a little. Some integrators use a stricter figure of two to three times the pitch for fine text and detailed graphics, which is where the last column comes from.
 
-The practical reading: treat metres-equals-millimetres as the floor. If your content is mostly video and imagery, the floor is fine. If people will read dense text or data up close, add margin by going a step finer or moving the front row back.
+In practice: if your content is mostly video and imagery, the rule-of-thumb distance is a fair floor. If people will read dense text or data, go a step finer or move the front row back.
 
-## What pitch does to resolution: the part people miss
+## How do I choose a pitch for my room?
 
-Pitch does more than set how close people can stand. It fixes how many pixels your wall has, and that decides how your content behaves.
+Work through it in this order. Pitch comes third on purpose.
 
-The maths is friendly. One metre is 1,000mm, so divide 1,000 by the pitch to get pixels per metre of wall:
+1. **Find your nearest viewer.** Front row, stage edge, or the walkway beside an exhibition stand. Measure to where the closest eyes will actually be, not the middle of the room.
+2. **Size the wall from the furthest viewer and the content.** The back row decides how big the picture must be to stay legible. Ceiling height and stage width cap it. Size, not pitch, is what makes a wall impressive from the cheap seats.
+3. **Pick the coarsest pitch your nearest viewer allows.** Nobody closer than four metres: 3.9mm is the honest choice. Front row at three metres: 2.6mm. People within two metres: 1.9mm.
+4. **Check the resolution.** Work out the pixel count of the wall (next section) and make sure it suits your content.
 
-- 1.9mm → ~526 pixels per metre
-- 2.6mm → ~384 pixels per metre
-- 3.9mm → ~256 pixels per metre
+Suggested wall sizes are close to 16:9 and start at 3.5m by 2m. Our walls run from 7m² to 100m²+, so the order above works from a conference backdrop to an outdoor stage. For the full set of sizes and shapes, see our [video wall hire guide](/blog/video-wall-hire-guide/).
 
-Now apply it to a typical conference backdrop of 5m × 3m. At 2.6mm that wall is roughly 1,920 × 1,150 pixels, effectively a full-HD canvas. The same wall at 3.9mm is about 1,280 × 770 pixels. Both look excellent from the seats. The difference only appears in small text, fine logos and hairline graphics.
+## How does pixel pitch affect resolution?
 
-This is why pitch and content have to be specified together. Ask your supplier for the pixel canvas before anyone opens PowerPoint. Slides built for the wrong canvas either get scaled and softened or arrive with text sized for a laptop screen, not a stage.
+Pitch fixes how many pixels your wall has, and that decides how your content behaves.
 
-## Specify from the room, not the spec sheet
+One metre is 1,000mm, so divide 1,000 by the pitch to get pixels per metre:
 
-The reliable sequence runs in four steps, and pitch is deliberately step three.
+- 1.9mm: about 526 pixels per metre
+- 2.6mm: about 385 pixels per metre
+- 3.9mm: about 256 pixels per metre
 
-**1. Find your nearest viewer.** Front row, stage edge, or the walkway beside an exhibition stand. Measure to where the closest pair of eyes will actually be, not to the middle of the room.
+Take a 5m by 3m wall. At 2.6mm it is roughly 1,920 by 1,150 pixels, close to a full-HD canvas. At 3.9mm the same wall is about 1,280 by 770 pixels. Both look good from the seats. The gap only shows in small text, fine logos and hairline graphics.
 
-**2. Size the wall from the furthest viewer and the content.** The back row decides how big the image must be to stay legible. The room's sightlines and ceiling height cap it. Size, not pitch, is what makes a wall feel impressive from the cheap seats.
+So settle pitch and content together. Ask your supplier for the pixel canvas before anyone builds the slides. Slides made for the wrong canvas get scaled and softened, or arrive with text sized for a laptop. A 4K file does not turn a 1,280-pixel-wide wall into a 4K wall.
 
-**3. Choose the coarsest pitch your nearest viewer allows.** If nobody gets within four metres, 3.9mm is the honest choice. Front row at three metres, take 2.6mm. People touching-distance away, 1.9mm.
+## Which pitch suits which kind of event?
 
-**4. Sanity-check the resolution.** Divide the wall width by the pitch and make sure the pixel canvas suits the content, especially if there's dense text, scoreboard data or a broadcast camera involved.
+**Conferences and awards nights.** Front rows and top tables are often three to five metres from the stage, which sits comfortably within 2.6mm territory. If the event is filmed or streamed, tell your supplier early. Coarse grids can shimmer on camera in tight shots (a pattern called moiré), and a finer pitch behaves better.
 
-Our stock is Absen P2.6 and Unilumin panels from 1.9mm to 3.9mm, built from 7m² up beyond 50m². Across that range, the sequence answers almost every event brief. The 2.6mm panels earn their reputation as the default because typical front rows sit right around that three-metre line.
+**Theatre and stage backdrops.** A backdrop sits upstage of the performers, which adds distance from the audience. Measure the real front-row-to-wall distance anyway. Sightlines in halls and school stages are often closer than organisers expect.
 
-> [TAILOR: a real example of the sequence in action: a named event or venue, the front-row distance, the wall size and the pitch chosen, and why. The Beta Festival curved wall or the School Summit at the Eikon Arena would suit if the pitch details can be confirmed.]
+**Outdoor stages and festivals.** Audiences start much further back, so a coarser pitch does the job. Outdoor walls also need weather-rated panels and far more brightness than indoor ones to beat daylight, and those matter more than pitch. Our outdoor panels are weather-rated. Pitches coarser than 3.9mm exist in the trade for very large screens seen from a long way off, but that is a different kind of job.
 
-## What this means for common event types
+**Exhibition stands and foyers.** This is the finest-pitch case. People stop within arm's reach, read text at conversation distance and photograph the stand. It is the one setting where 1.9mm routinely earns its extra cost.
 
-### Conferences and awards nights
+## Does a finer pixel pitch cost more?
 
-Front rows and top tables usually sit three to five metres from the stage, which is comfortably inside 2.6mm territory. If the event is being filmed or streamed, a finer pitch also behaves better on camera. Coarse grids can shimmer (moiré) in tight shots, so tell your supplier if IMAG or broadcast is part of the brief.
+Yes. Finer pitch means more LEDs, more driving electronics and more careful handling per panel, so it costs more to make and to hire. LED wall hire starts from €125 per m² per day for dry hire of P3 panels (as of January 2027), and finer pitches cost more than that.
 
-### Theatre and stage backdrops
+For most events, though, the bigger lever on price is size, because panel hire is priced per square metre, whatever pitch you choose. On a fixed budget, money spent on an invisibly fine pitch is usually better spent on extra square metres that the back row will notice. Operated packages are quoted all-inclusive: equipment, delivery, installation, on-site operation and breakdown, with no hidden fees. For what drives the total, read [what LED wall hire costs in Ireland](/blog/led-wall-hire-cost-ireland/).
 
-Backdrops sit upstage of the performers, which buys extra distance from the audience. But check the actual front-row-to-wall measurement rather than guessing. Panto and school-show sightlines are often closer than organisers expect.
+## What mistakes do people make when choosing pixel pitch?
 
-### Outdoor stages and festivals
-
-Outdoor audiences start much further back, so pitch relaxes and 3.9mm does the work. Brightness and weather-rating become the critical specs instead. Our outdoor panels are weather-rated, and outdoor walls run far brighter than indoor ones to beat daylight.
-
-### Exhibition stands and foyers
-
-This is 1.9mm country. Passers-by stop within arm's reach, read text at conversational distance, and photograph the stand for LinkedIn. It's the one setting where the finest pitch routinely pays for itself.
-
-## The cost trade-off, honestly
-
-Finer pitch means more LEDs, more driving hardware and more careful handling per panel, so it costs more to manufacture and buy. That's the industry-wide pattern behind every "which pitch" conversation.
-
-For hire, though, the bigger lever is almost always size. As of August 2026 our published dry hire rate is €125 per m² per day, so a 20m² wall costs twice a 10m² wall regardless of the pitch conversation. And operated packages are quoted all-inclusive with delivery, installation, operation and breakdown. On a fixed budget, money spent chasing an invisibly fine pitch is usually better spent on the extra square metres the back row will actually notice. For the full cost breakdown, see [what LED wall hire costs in Ireland](/blog/led-wall-hire-cost-ireland/).
-
-> [TAILOR: a short anecdote of a client who asked for the finest pitch "to be safe", and what the recommendation saved or bought them instead. Even ballpark figures make this section land.]
-
-## Common mistakes when specifying pixel pitch
-
-1. **Choosing pitch before size.** Size comes from the room and the back row. Pitch comes from the front row. Doing it backwards produces small, over-specified walls.
-2. **Buying the finest pitch "to be safe".** Past the viewing-distance floor the upgrade is invisible. Safe is matching the pitch to the measured nearest viewer.
+1. **Choosing pitch before size.** Size comes from the room and the back row. Pitch comes from the front row. Doing it backwards gives small, over-specified walls.
+2. **Buying the finest pitch "to be safe".** Beyond the viewing-distance floor the upgrade is invisible. Safe means matching pitch to the measured nearest viewer.
 3. **Measuring to the middle of the room.** The front row, the lectern and the VIP table are the viewers that matter for pitch.
-4. **Ignoring the content resolution.** A 4K file doesn't make a 1,280-pixel wall a 4K wall. Build content for the canvas the wall actually has.
-5. **Assuming indoor specs work outdoors.** Outdoor walls need weather-rated panels and several times the brightness. Pitch is the least of the changes.
-6. **Comparing quotes on pitch alone.** Crew, processing, rigging and what's included vary between suppliers far more than the panels do.
+4. **Ignoring content resolution.** Build content for the canvas the wall actually has.
+5. **Assuming indoor specs work outdoors.** Outdoor walls need weather-rated panels and much higher brightness.
+6. **Comparing quotes on pitch alone.** What is included, and who operates the wall, varies more between suppliers than the panels do.
 
-## Quick reference: what to send for a pitch recommendation
+## What should I send for a pitch recommendation?
 
 - Room or site dimensions, ideally a floor plan
 - Distance from the wall position to the nearest viewer
 - Distance to the furthest viewer who must read the screen
 - Content type: video and imagery, or dense text and data
-- Indoor or outdoor, and ambient light conditions
-- Whether cameras, IMAG or streaming are involved
-- Venue access, power and rigging constraints
-- Event dates and build/derig windows
+- Indoor or outdoor, and the ambient light
+- Whether cameras, IMAG (live camera feed on the screen) or streaming are involved
+- Venue access, power and rigging limits
+- Event dates and build and derig windows
 
-With those eight lines, a supplier can recommend size, pitch and placement in one pass, and you can compare any two quotes on equal terms.
+With those, a supplier can recommend size, pitch and placement in one pass, and you can compare any two quotes on equal terms.
 
 ## Frequently asked questions
 
 **Is a smaller pixel pitch always better?**
-No. Below your nearest viewer's distance threshold the improvement is invisible, and on a fixed budget extra square metres beat extra pixel density.
+No. Past your nearest viewer's distance the improvement is invisible, and on a fixed budget extra square metres beat extra pixel density.
 
-**What pitch do most conferences use?**
-Something in the 2–3mm class. Our Absen P2.6 panels at 2.6mm cover typical conference front rows with margin to spare.
+**What pixel pitch is right for a conference?**
+It depends on the front row. If the nearest seat is about three metres from the screen, 2.6mm is the match. Further back, 3.9mm can do the job.
 
 **Can you mix pitches in one wall?**
-Not within a single seamless wall. The grids won't align and the join is obvious. Separate walls or side screens at different pitches are fine.
+Not within one continuous wall, because the grids will not line up. Separate walls or side screens at different pitches are fine.
 
 **Does pixel pitch matter for filming and streaming?**
-Yes. Coarser grids can produce moiré shimmer in tight camera shots, so flag IMAG or broadcast early and test framing at rehearsal.
+Yes. Coarser grids can shimmer in tight camera shots, so flag IMAG or broadcast early and test the framing at rehearsal.
 
 **What about outdoor events?**
-Audiences stand further back, so 3.9mm typically does the job. The specs to interrogate outdoors are brightness and weather-rating.
+Audiences stand further back, so a coarser pitch usually works. The specs to question outdoors are brightness and weather-rating.
 
 ## Get a pitch recommendation for your room
 
-Share your floor plan, audience layout and content type. We'll recommend a wall size and a pitch, and tell you where the screen should sit, with the reasoning rather than just a number. Site visits are free for confirmed bookings. [Send us the details](/contact/) and we'll come back with a specification you can hold any quote against.
+Send us your floor plan, audience layout and content type. We will recommend a wall size and a pitch, and tell you where the screen should sit, with the reasoning rather than just a number. Site visits are free for confirmed bookings. [Send us the details](/contact/) and we will come back with a specification you can hold any quote against.
