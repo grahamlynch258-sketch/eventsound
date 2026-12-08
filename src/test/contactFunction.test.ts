@@ -109,6 +109,16 @@ describe("contact function", () => {
       expect(message.text).toContain("Event Date: 2027-03-12");
     });
 
+    it("keeps a long brief whole", async () => {
+      await post("203.0.113.53", { phone: "086 000 0000", message: `${"a".repeat(5000)} END` });
+      expect(sendMail.mock.calls[0][0].text).toContain(" END");
+    });
+
+    it("refuses an email field carrying more than one address", async () => {
+      const result = await post("203.0.113.54", { email: "a@b.ie,x@y.ie", message: "Hello" });
+      expect(result.statusCode).toBe(400);
+    });
+
     it("refuses an enquiry nobody could reply to, or with nothing in it", async () => {
       expect((await post("203.0.113.52", { name: "Laura", message: "Hello" })).statusCode).toBe(400);
       expect((await post("203.0.113.52", { email: "laura@example.ie" })).statusCode).toBe(400);

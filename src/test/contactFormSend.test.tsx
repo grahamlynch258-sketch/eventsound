@@ -178,6 +178,45 @@ describe("one-page quote form", () => {
     expect(window.clarity).toHaveBeenCalledWith("set", "captcha_error", "failed_300030");
   });
 
+  it("survives Cloudflare refusing to draw the check at all, and still sends", async () => {
+    const widget = stubWidget();
+    widget.renderWidget.mockImplementation(() => { throw new Error("Invalid sitekey"); });
+    await renderForm();
+    const { sent } = stubSend();
+
+    fillMinimum();
+    expect(screen.getByLabelText("Details *")).toBeInTheDocument();
+    await pressSend();
+
+    expect(sent()).toMatchObject({ turnstileToken: "", captcha_status: "failed_render" });
+    expect(screen.getByRole("status")).toHaveTextContent("Enquiry received");
+  });
+
+  it("treats an expired check as not passed yet", async () => {
+    vi.useFakeTimers();
+    const widget = stubWidget();
+    await renderForm();
+    const { sent } = stubSend();
+
+    fillMinimum();
+    act(() => {
+      widget.options().callback("token-1");
+      (widget.options() as unknown as Record<string, () => void>)["expired-callback"]();
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Request my quote" }));
+    await act(async () => { await vi.advanceTimersByTimeAsync(3500); });
+
+    expect(sent()).toMatchObject({ turnstileToken: "", captcha_status: "pending" });
+  });
+
+  it("clears and locks the date when it is marked not confirmed", async () => {
+    await renderForm({ siteKey: "" });
+    fireEvent.change(screen.getByLabelText("Event date *"), { target: { value: "2027-03-12" } });
+    fireEvent.click(screen.getByLabelText("Date not confirmed yet"));
+    expect(screen.getByLabelText("Event date *")).toBeDisabled();
+    expect(screen.getByLabelText("Event date *")).toHaveValue("");
+  });
+
   it("still sends when Cloudflare's script never arrived", async () => {
     await renderForm(); // site key set, but no window.turnstile
     const { sent } = stubSend();
@@ -283,5 +322,12 @@ describe("one-page quote form", () => {
     expect(body).toContain("Event details:\nTwo stages & a screen");
     expect(body).not.toContain("Phone:");
     expect(body).not.toContain("Enquiring about");
+
+    const long = buildEnquiryMailto(
+      { name: "", email: "", phone: "1", need: "", event_date: "", event_date_tbc: true, venue: "", message: "x".repeat(5000), honeypot: "" },
+      "General enquiry",
+    );
+    expect(long.length).toBeLessThan(2000);
+    expect(decodeURIComponent(long)).toContain("please paste the rest");
   });
 });

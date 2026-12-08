@@ -6,6 +6,8 @@ const rateLimitStore = new Map<string, { count: number; resetTime: number }>();
 const RATE_LIMIT_WINDOW = 60 * 60 * 1000;
 const MAX_REQUESTS_PER_WINDOW = 5;
 const MAX_FIELD_LENGTH = 2_000;
+// The details box holds a whole brief. Same figure as MAX_DETAILS in ContactForm.tsx.
+const MAX_MESSAGE_LENGTH = 8_000;
 // An enquiry whose human check did not pass is still accepted (see the
 // handler), but only from a page that was open at least this long.
 const MIN_UNVERIFIED_FORM_MS = 3_000;
@@ -22,9 +24,9 @@ function checkRateLimit(ip: string): boolean {
   return true;
 }
 
-function clean(value: unknown, fallback = ""): string {
+function clean(value: unknown, fallback = "", maxLength = MAX_FIELD_LENGTH): string {
   if (typeof value !== "string") return fallback;
-  return value.trim().slice(0, MAX_FIELD_LENGTH);
+  return value.trim().slice(0, maxLength);
 }
 
 function escapeHtml(value: string): string {
@@ -39,16 +41,23 @@ function escapeHtml(value: string): string {
 async function verifyTurnstile(token: string, ip: string): Promise<boolean> {
   const secret = process.env.TURNSTILE_SECRET_KEY;
   if (!secret) return true;
+  // A slow answer from Cloudflare counts as "not passed" (the enquiry is then
+  // delivered marked unverified) instead of timing the whole send out.
+  const giveUp = new AbortController();
+  const timer = setTimeout(() => giveUp.abort(), 4_000);
   try {
     const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({ secret, response: token, remoteip: ip }),
+      signal: giveUp.signal,
     });
     const data = await response.json();
     return data.success === true;
   } catch {
     return false;
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -75,7 +84,7 @@ export const handler: Handler = async (event) => {
     const decisionDeadline = clean(rawBody.decision_deadline);
     const leadSource = clean(rawBody.lead_source);
     const formContext = clean(rawBody.form_context, "General enquiry");
-    const message = clean(rawBody.message);
+    const message = clean(rawBody.message, "", MAX_MESSAGE_LENGTH);
     const honeypot = clean(rawBody.honeypot);
     const turnstileToken = clean(rawBody.turnstileToken);
 
@@ -96,7 +105,7 @@ export const handler: Handler = async (event) => {
     if (!email && !phone) {
       return { statusCode: 400, body: JSON.stringify({ error: "Please add an email address or a phone number so we can reply." }) };
     }
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const emailRegex = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;
     if (email && !emailRegex.test(email)) {
       return { statusCode: 400, body: JSON.stringify({ error: "Invalid email address" }) };
     }

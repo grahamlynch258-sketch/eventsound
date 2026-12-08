@@ -25,6 +25,9 @@ const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || "";
 // How long a send waits for a check that is still running before going without it.
 const CHECK_WAIT_MS = 3000;
 
+// How many times (every 200 ms) to look for Cloudflare's script before giving up.
+const SCRIPT_LOOKS = 75;
+
 const EMPTY: QuoteFormValues = {
   name: "",
   email: "",
@@ -36,6 +39,10 @@ const EMPTY: QuoteFormValues = {
   message: "",
   honeypot: "",
 };
+
+// Kept the same as MAX_MESSAGE_LENGTH in netlify/functions/contact.ts, so
+// nothing a visitor can type is cut off on the way.
+const MAX_DETAILS = 8000;
 
 const NOT_SURE = "Not sure yet";
 
@@ -53,7 +60,7 @@ const NEED_OPTIONS = [
 ];
 
 // Kept the same as the test in netlify/functions/contact.ts.
-const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMAIL_SHAPE = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;
 
 // One shared empty list. A fresh `[]` as the default would be a new value on
 // every render and restart the effects below each time (an endless redraw on
@@ -162,35 +169,47 @@ export function ContactForm({ defaultServices = NO_SERVICES, formContext = "Gene
     const renderWidget = () => {
       if (turnstileRef.current && window.turnstile && turnstileRef.current.childElementCount === 0) {
         checkStatus.current = "pending";
-        turnstileWidgetId.current = window.turnstile.render(turnstileRef.current, {
-          sitekey: TURNSTILE_SITE_KEY,
-          // Shows nothing unless Cloudflare needs the visitor to tick a box.
-          appearance: "interaction-only",
-          callback: (token: string) => {
-            tokenRef.current = token;
-            checkStatus.current = "passed";
-          },
-          "expired-callback": () => {
-            tokenRef.current = "";
-            checkStatus.current = "pending";
-          },
-          "error-callback": (code?: string | number) => {
-            checkFailure(`failed_${String(code ?? "unknown")}`);
-            return true; // handled here, so Cloudflare does not also throw
-          },
-          "timeout-callback": () => checkFailure("timeout"),
-          "unsupported-callback": () => checkFailure("unsupported"),
-        });
+        try {
+          turnstileWidgetId.current = window.turnstile.render(turnstileRef.current, {
+            sitekey: TURNSTILE_SITE_KEY,
+            // Shows nothing unless Cloudflare needs the visitor to tick a box.
+            appearance: "interaction-only",
+            callback: (token: string) => {
+              tokenRef.current = token;
+              checkStatus.current = "passed";
+            },
+            "expired-callback": () => {
+              tokenRef.current = "";
+              checkStatus.current = "pending";
+            },
+            "error-callback": (code?: string | number) => {
+              checkFailure(`failed_${String(code ?? "unknown")}`);
+              return true; // handled here, so Cloudflare does not also throw
+            },
+            "timeout-callback": () => checkFailure("timeout"),
+            "unsupported-callback": () => checkFailure("unsupported"),
+          });
+        } catch {
+          // Cloudflare can refuse to draw the widget at all (a bad key, a
+          // detached box). Thrown from an effect that would blank the page.
+          checkFailure("failed_render");
+        }
       }
     };
 
+    // Cloudflare's script loads on its own schedule; look for it for a while,
+    // then stop. A send without it goes as "not_loaded".
     let interval: ReturnType<typeof setInterval> | undefined;
+    let looks = 0;
     if (window.turnstile) {
       renderWidget();
     } else {
       interval = setInterval(() => {
+        looks += 1;
         if (window.turnstile) {
+          clearInterval(interval);
           renderWidget();
+        } else if (looks >= SCRIPT_LOOKS) {
           clearInterval(interval);
         }
       }, 200);
@@ -405,6 +424,7 @@ export function ContactForm({ defaultServices = NO_SERVICES, formContext = "Gene
           value={form.message}
           onChange={set("message")}
           placeholder="What is the event and what would you like us to supply? Timings, audience size and anything already confirmed all help."
+          maxLength={MAX_DETAILS}
           aria-invalid={errors.message ? true : undefined}
           aria-describedby={errors.message ? "message_error" : undefined}
         />
@@ -421,11 +441,11 @@ export function ContactForm({ defaultServices = NO_SERVICES, formContext = "Gene
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
-            <Input id="email" name="email" type="email" value={form.email} onChange={set("email")} autoComplete="email" aria-invalid={errors.contact ? true : undefined} />
+            <Input id="email" name="email" type="email" value={form.email} onChange={set("email")} autoComplete="email" aria-invalid={errors.contact ? true : undefined} aria-describedby={errors.contact ? "contact_error" : undefined} />
           </div>
           <div className="space-y-2">
             <Label htmlFor="phone">Phone</Label>
-            <Input id="phone" name="phone" type="tel" value={form.phone} onChange={set("phone")} autoComplete="tel" aria-invalid={errors.contact ? true : undefined} />
+            <Input id="phone" name="phone" type="tel" value={form.phone} onChange={set("phone")} autoComplete="tel" aria-invalid={errors.contact ? true : undefined} aria-describedby={errors.contact ? "contact_error" : undefined} />
           </div>
         </div>
         {errors.contact && <p id="contact_error" className={errorClass}>{errors.contact}</p>}
