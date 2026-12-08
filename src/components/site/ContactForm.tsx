@@ -93,6 +93,7 @@ export function ContactForm({ defaultServices = NO_SERVICES, formContext = "Gene
   const [sendProblem, setSendProblem] = useState("");
 
   const turnstileRef = useRef<HTMLDivElement>(null);
+  const thanksRef = useRef<HTMLDivElement>(null);
   const turnstileWidgetId = useRef<string | undefined>(undefined);
   const tokenRef = useRef("");
   const checkStatus = useRef<CheckStatus>(TURNSTILE_SITE_KEY ? "not_loaded" : "off");
@@ -230,6 +231,16 @@ export function ContactForm({ defaultServices = NO_SERVICES, formContext = "Gene
     };
   }, [started, submitted]);
 
+  // The form is much taller than the thank-you panel that replaces it, so
+  // without this the panel ends up above the screen and the visitor sees no
+  // sign that the enquiry went. Bring it into view and move focus to it.
+  useEffect(() => {
+    const panel = thanksRef.current;
+    if (!submitted || !panel) return;
+    panel.scrollIntoView?.({ block: "center" });
+    panel.focus({ preventScroll: true });
+  }, [submitted]);
+
   const set = (field: "name" | "email" | "phone" | "venue" | "message" | "event_date" | "honeypot") => (
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
@@ -353,7 +364,7 @@ export function ContactForm({ defaultServices = NO_SERVICES, formContext = "Gene
 
   if (submitted) {
     return (
-      <div className="rounded-xl border border-border/50 bg-card p-8 text-center" role="status">
+      <div ref={thanksRef} tabIndex={-1} className="scroll-mt-28 rounded-xl border border-border/50 bg-card p-8 text-center outline-none" role="status">
         <CheckCircle className="mx-auto mb-4 h-12 w-12 text-green-500" />
         <h3 className="mb-2 text-xl font-semibold">Enquiry received</h3>
         <p className="text-muted-foreground">Our team will review the brief and normally reply within 24 hours with the next practical step.</p>
