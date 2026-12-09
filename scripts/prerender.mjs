@@ -251,14 +251,14 @@ const SERVICE_PAGE_SCHEMAS = {
 
   '/services/av-production': {
     faqs: [
-      { question: "What does AV production include?", answer: "AV production covers all audio and visual technical elements for your event — PA systems, microphones, mixing desks, projection, LED screens, playback systems, and technical crew. We provide everything needed to ensure your event sounds and looks professional." },
+      { question: "What does AV production include?", answer: "AV production covers all audio and visual technical elements for your event — PA systems, microphones, mixing desks, LED screens, playback systems, and technical crew. We provide everything needed to ensure your event sounds and looks professional." },
       { question: "What size PA system do I need?", answer: "PA sizing depends on your venue and audience. A boardroom needs a small column speaker, a conference for 200 needs a medium line array, and an outdoor event for 2,000+ needs a large concert PA. We always recommend the right system based on a venue assessment." },
       { question: "Do you provide sound engineers?", answer: "Yes — operated AV hire includes experienced sound engineers who manage the audio throughout your event. For larger events, we provide separate FOH (front of house) and monitor engineers." },
       { question: "Can you handle presentations and playback?", answer: "Yes — we manage all presentation playback including PowerPoint, Keynote, video playback, and confidence monitors for speakers. We test all presentations before the event starts to avoid any issues during your programme." },
       { question: "What happens during a site visit?", answer: "We assess the venue layout, power availability, rigging points, load-in access, and acoustics. This ensures we specify the right equipment and plan the setup efficiently. Site visits are free for all confirmed bookings." },
       { question: "Do you carry backup equipment?", answer: "Yes — we carry backup for all critical equipment including spare microphones, cables, laptops, and switching systems. Our technicians are trained to swap faulty equipment within minutes so your event is never disrupted." },
     ],
-    service: { name: "AV Hire", description: "Professional AV hire in Ireland. PA systems, microphones, mixing, projection, and full technical crew for conferences, concerts and corporate events.", serviceType: "AV Equipment Hire", url: "https://eventsound.ie/services/av-production" },
+    service: { name: "AV Hire", description: "Professional AV hire in Ireland. PA systems, microphones, mixing, LED screens, and full technical crew for conferences, concerts and corporate events.", serviceType: "AV Equipment Hire", url: "https://eventsound.ie/services/av-production" },
     breadcrumb: [
       { name: "Home", url: "https://eventsound.ie/" },
       { name: "Services", url: "https://eventsound.ie/services" },
@@ -285,7 +285,7 @@ const SERVICE_PAGE_SCHEMAS = {
 
   '/services/conference-av-hire': {
     faqs: [
-      { question: "What AV equipment do I need for a corporate conference?", answer: "A standard conference setup includes a PA system with wireless microphones, an LED screen or projector for presentations, confidence monitors for speakers, stage lighting, and a dedicated technician. For larger events, add IMAG cameras, breakout room audio, and hybrid streaming." },
+      { question: "What AV equipment do I need for a corporate conference?", answer: "A standard conference setup includes a PA system with wireless microphones, an LED wall or large flat screens for presentations, confidence monitors for speakers, stage lighting, and a dedicated technician. For larger events, add IMAG cameras, breakout room audio, and hybrid streaming." },
       { question: "Can you provide conference sound and lighting as one package?", answer: "Yes. We plan conference sound, stage and camera lighting, presentation screens and technical crew as one system. This keeps the equipment, setup schedule and show operation under one production plan." },
       { question: "Do you provide AV for multi-room conferences?", answer: "Yes. We regularly set up AV across multiple rooms for conferences with breakout sessions, plenary halls, and networking areas. Each room gets its own PA, display, and technician, with centralised content management." },
       { question: "Can you live stream my conference?", answer: "Yes. We provide full hybrid event production including multi-camera switching, branded stream graphics, and audience interaction tools. We stream to platforms including Zoom, Teams, YouTube, Vimeo, and custom platforms." },
@@ -788,10 +788,10 @@ const ROUTES = [
   { path: '/services/led-walls/athlone', title: 'LED Wall Hire Athlone | LED Screen Rental Midlands Ireland | EventSound', description: 'LED video wall hire in Athlone. LED screens for conferences, corporate events & exhibitions in the midlands. Central Ireland location. Delivery & setup included.' },
   // Location pages — Conference AV
   { path: '/services/conference-av/dublin', title: 'Conference AV Services Dublin | EventSound', description: 'Conference AV hire in Dublin. PA systems, LED screens, confidence monitors, lighting & live streaming for corporate conferences & seminars. Quotes within 24 hours.' },
-  { path: '/services/conference-av/cork', title: 'Conference AV Services Cork | EventSound', description: 'Conference AV hire in Cork. Sound, projection, LED screens & staging for corporate conferences, seminars & AGMs across Cork city & county. Get a free quote.' },
+  { path: '/services/conference-av/cork', title: 'Conference AV Services Cork | EventSound', description: 'Conference AV hire in Cork. Sound, lighting, LED screens & staging for corporate conferences, seminars & AGMs across Cork city & county. Get a free quote.' },
   { path: '/services/conference-av/galway', title: 'Conference AV Services Galway | EventSound', description: 'Conference AV hire in Galway. PA systems, LED screens & lighting for corporate conferences & events across the west of Ireland. Full technician support included.' },
   { path: '/services/conference-av/belfast', title: 'Conference AV Services Belfast | EventSound', description: 'Conference AV hire in Belfast. Sound, LED screens, confidence monitors & stage lighting for corporate conferences across Northern Ireland. Get a quote today.' },
-  { path: '/services/conference-av/limerick', title: 'Conference AV Services Limerick | EventSound', description: 'Conference AV hire in Limerick. PA systems, projection, LED screens & staging for corporate conferences & seminars in the mid-west. Full setup & operator included.' },
+  { path: '/services/conference-av/limerick', title: 'Conference AV Services Limerick | EventSound', description: 'Conference AV hire in Limerick. PA systems, lighting, LED screens & staging for corporate conferences & seminars in the mid-west. Full setup & operator included.' },
   { path: '/services/conference-av/athlone', title: 'Conference AV Services Athlone | AV Hire Midlands Ireland | EventSound', description: 'Conference AV hire in Athlone. Sound, screens & lighting for corporate conferences & events in the midlands. Central Ireland. Delivery & technician included.' },
   { path: '/blog', title: 'Event Production Blog | EventSound Ireland', description: 'Practical advice on AV production, LED video walls, lighting, staging and live events from EventSound.' },
 ];

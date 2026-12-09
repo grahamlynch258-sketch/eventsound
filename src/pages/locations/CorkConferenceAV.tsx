@@ -25,7 +25,7 @@ const CorkConferenceAV = () => {
 
   useSeo({
     title: "Conference AV Services Cork | EventSound",
-    description: "Conference AV hire in Cork. Sound, projection, LED screens & staging for corporate conferences, seminars & AGMs across Cork city & county. Get a free quote.",
+    description: "Conference AV hire in Cork. Sound, lighting, LED screens & staging for corporate conferences, seminars & AGMs across Cork city & county. Get a free quote.",
     canonical: "https://eventsound.ie/services/conference-av/cork/",
     ogTitle: "Conference AV Services Cork | EventSound",
     ogDescription: "Professional conference AV services in Cork. Radio mics, PA systems, front lighting & on-site technicians.",
@@ -63,7 +63,7 @@ const CorkConferenceAV = () => {
             Our conference AV service is tailored to each event. A typical setup may include radio microphones (lectern, roving handheld, and headset options from Shure, Sennheiser, and JTS), a PA system built on LD Systems or L-Acoustics components, a digital mixing desk for precise audio control, and front lighting to ensure presenters are clearly visible to the audience and on camera.
           </p>
           <p className="text-muted-foreground transition-transform duration-300 hover:scale-[1.04] cursor-default">
-            We also provide display screens or projection for presentations, confidence monitors so speakers can see their slides without turning away from the audience, long-range presenter clickers for stage freedom, and livestreaming capability for hybrid events connecting in-person and remote delegates.
+            We also provide display screens or an LED wall for presentations, confidence monitors so speakers can see their slides without turning away from the audience, long-range presenter clickers for stage freedom, and livestreaming capability for hybrid events connecting in-person and remote delegates.
           </p>
           <p className="text-muted-foreground transition-transform duration-300 hover:scale-[1.04] cursor-default">
             Operated conference AV includes an on-site technician who manages equipment from setup through teardown, handles microphone transitions between speakers, monitors audio levels, and resolves any technical issues in real time.

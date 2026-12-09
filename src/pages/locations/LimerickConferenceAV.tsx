@@ -25,7 +25,7 @@ const LimerickConferenceAV = () => {
 
   useSeo({
     title: "Conference AV Services Limerick | EventSound",
-    description: "Conference AV hire in Limerick. PA systems, projection, LED screens & staging for corporate conferences & seminars in the mid-west. Full setup & operator included.",
+    description: "Conference AV hire in Limerick. PA systems, lighting, LED screens & staging for corporate conferences & seminars in the mid-west. Full setup & operator included.",
     canonical: "https://eventsound.ie/services/conference-av/limerick/",
     ogTitle: "Conference AV Services Limerick | EventSound",
     ogDescription: "Professional conference AV in Limerick & the Shannon region. Radio mics, PA systems & on-site technicians.",
@@ -60,7 +60,7 @@ const LimerickConferenceAV = () => {
 
           <h2 className="text-2xl font-semibold transition-transform duration-300 hover:scale-[1.05] cursor-default">What Our Limerick Conference AV Service Includes</h2>
           <p className="text-muted-foreground transition-transform duration-300 hover:scale-[1.04] cursor-default">
-            Our conference AV service is specified to each event. A typical Limerick conference setup includes radio microphones (lectern, roving, and headset from Shure, Sennheiser, and JTS), PA systems with LD Systems and L-Acoustics components, a digital mixing desk, front lighting, display screens or projection, confidence monitors, long-range presenter clickers, and an on-site technician.
+            Our conference AV service is specified to each event. A typical Limerick conference setup includes radio microphones (lectern, roving, and headset from Shure, Sennheiser, and JTS), PA systems with LD Systems and L-Acoustics components, a digital mixing desk, front lighting, display screens or an LED wall, confidence monitors, long-range presenter clickers, and an on-site technician.
           </p>
           <p className="text-muted-foreground transition-transform duration-300 hover:scale-[1.04] cursor-default">
             For larger events at the Limerick Strand Hotel's Shannon Suite (capacity 600) or University of Limerick conference facilities, we add livestreaming for hybrid delivery, IMAG camera feeds, and multi-room audio distribution for plenary and breakout sessions.

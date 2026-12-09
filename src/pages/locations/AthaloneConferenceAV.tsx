@@ -61,7 +61,7 @@ const AthaloneConferenceAV = () => {
 
           <h2 className="text-2xl font-semibold transition-transform duration-300 hover:scale-[1.05] cursor-default">What Our Midlands Conference AV Service Includes</h2>
           <p className="text-muted-foreground transition-transform duration-300 hover:scale-[1.04] cursor-default">
-            Our conference AV is tailored to each event. A typical setup includes radio microphones (lectern, roving, and headset from Shure, Sennheiser, and JTS), PA systems with LD Systems and L-Acoustics components, a digital mixing desk, front lighting, display screens or projection, confidence monitors, long-range presenter clickers, and an on-site technician.
+            Our conference AV is tailored to each event. A typical setup includes radio microphones (lectern, roving, and headset from Shure, Sennheiser, and JTS), PA systems with LD Systems and L-Acoustics components, a digital mixing desk, front lighting, display screens or an LED wall, confidence monitors, long-range presenter clickers, and an on-site technician.
           </p>
           <p className="text-muted-foreground transition-transform duration-300 hover:scale-[1.04] cursor-default">
             For larger national conferences at Hodson Bay Hotel (capacity 1,000+ across combined suites) or the Sheraton Athlone Hotel, we add livestreaming capability, IMAG camera feeds, and multi-room audio distribution. Hodson Bay Hotel's 10 purpose-built conference suites frequently host complex multi-room events that require coordinated AV management across all spaces.

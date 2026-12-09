@@ -50,7 +50,7 @@ export const quickAnswers = {
       { label: "Operated hire includes", value: "Delivery, installation, an on-site technician and collection" },
       { label: "Without a technician", value: "Screens, PA systems and lighting can be delivered and collected; a technician or sound engineer can also be booked for equipment you already have" },
       { label: "Sound", value: "PA systems, digital mixing, and wireless handheld, lapel and headset microphones (Shure, Sennheiser)" },
-      { label: "Screens", value: "LED video walls, flat screens from 55 to 86 inches, projectors and confidence monitors" },
+      { label: "Screens", value: "LED video walls, flat screens from 55 to 86 inches and confidence monitors" },
       { label: "Lighting and staging", value: "Chamsys-controlled lighting, TUV-certified staging, pipe and drape" },
       { label: "Recording and streaming", value: "Multi-camera production with streaming to Zoom, Teams, YouTube and Vimeo" },
       { label: "When to book", value: "2 to 4 weeks ahead for standard corporate events; 4 to 8 weeks for large productions and September to December" },
@@ -60,10 +60,10 @@ export const quickAnswers = {
   conferenceAv: {
     key: "conference-av",
     question: "What does conference AV hire include?",
-    answer: "EventSound plans and operates conference AV across Ireland as one production: PA and wireless microphones, an LED wall or projection, confidence monitors, stage lighting and technical crew. We cover single-room meetings, multi-room conferences with breakout sessions, and hybrid events with live streaming. Pricing is quoted per event from your venue, delegate numbers and running order.",
+    answer: "EventSound plans and operates conference AV across Ireland as one production: PA and wireless microphones, an LED wall or large flat screens, confidence monitors, stage lighting and technical crew. We cover single-room meetings, multi-room conferences with breakout sessions, and hybrid events with live streaming. Pricing is quoted per event from your venue, delegate numbers and running order.",
     tableCaption: "Conference AV hire at a glance",
     facts: [
-      { label: "Typical setup", value: "PA with wireless microphones, an LED screen or projector, confidence monitors, stage lighting and a dedicated technician" },
+      { label: "Typical setup", value: "PA with wireless microphones, an LED wall or large flat screens, confidence monitors, stage lighting and a dedicated technician" },
       { label: "Multi-room conferences", value: "Each room gets its own PA, display and technician, with content managed centrally" },
       { label: "Hybrid and streaming", value: "Multi-camera switching and branded graphics, streamed to Zoom, Teams, YouTube or Vimeo" },
       { label: "Crew", value: "On-site technicians run slides, video playback and camera switching throughout" },

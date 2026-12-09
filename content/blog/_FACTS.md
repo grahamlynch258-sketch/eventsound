@@ -69,6 +69,11 @@ stories in. Never invent a venue, client, number or piece of kit.
   stages with a roof?"). The stage page's "small roofed mobile stages" and
   "larger outdoor stages with roofing" are true. No sizes, roof types or
   load figures have been given, so state none
+- Projector hire: no (owner, 8 December 2026, asked "Do you hire out
+  projectors?": "No projectors"). Do not say EventSound supplies projectors,
+  projection screens or projection systems. Comparing an LED wall with
+  projection is fine, and so is working with a venue's own projector. "Gobo
+  projection" is a lighting effect and is unaffected
 - Frames for printed backdrops: no (owner, 24 November 2026). A canopy or
   roof hired on its own, without a stage, has not been asked about: do not
   claim it
