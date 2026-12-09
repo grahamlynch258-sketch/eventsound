@@ -21,7 +21,7 @@ import { StickyCtaBar } from "@/components/StickyCtaBar";
 
 export default function AVProduction() {
   const faqs = [
-    { question: "What AV equipment do I need for my event?", answer: "It depends on your venue, audience size, and event format. For a simple presentation, a display screen and PA with a wireless microphone may be enough. For larger events, you'll likely need LED walls or projection, a full PA system, stage lighting, and a technician. Tell us about your event and we'll recommend the right setup." },
+    { question: "What AV equipment do I need for my event?", answer: "It depends on your venue, audience size, and event format. For a simple presentation, a display screen and PA with a wireless microphone may be enough. For larger events, you'll likely need an LED wall or large flat screens, a full PA system, stage lighting, and a technician. Tell us about your event and we'll recommend the right setup." },
     { question: "Do you deliver and set up the equipment?", answer: "Yes. Operated AV hire from EventSound includes delivery, installation, on-site operation by a dedicated technician, and full collection after your event. You don't need to handle any equipment yourself." },
     { question: "How far in advance should I book AV hire?", answer: "We recommend at least 2 to 4 weeks for standard corporate events. For large-scale productions, festivals, or peak season events (September to December), book 4 to 8 weeks ahead to ensure equipment availability." },
     { question: "Can I hire individual items or do I need a full package?", answer: "Both. We supply individual items like a single screen or microphone, as well as complete AV packages tailored to your event. We'll advise on the most cost-effective option for your requirements." },
@@ -32,7 +32,7 @@ export default function AVProduction() {
 
   const serviceSchema = generateServiceSchema({
     name: "AV Equipment Hire",
-    description: "AV equipment hire across Ireland. LED screens, PA systems, projectors, lighting and staging for corporate events, exhibitions and conferences.",
+    description: "AV equipment hire across Ireland. LED screens, PA systems, microphones, lighting and staging for corporate events, exhibitions and conferences.",
     url: "https://eventsound.ie/services/av-production",
     provider: { name: "EventSound", url: "https://eventsound.ie" },
     areaServed: ["Dublin", "Cork", "Galway", "Belfast", "Limerick", "Ireland"],
@@ -92,7 +92,7 @@ export default function AVProduction() {
             Our AV hire inventory covers the full range of audiovisual equipment needed for professional events:
           </p>
           <p className="text-muted-foreground transition-transform duration-300 hover:scale-[1.04] cursor-default">
-            Display and video: LED video walls (Unilumin and Absen panels from 1.9mm to 3.9mm pixel pitch), LCD flat screens from 55" to 86", HD and 4K projectors for front and rear projection, projection screens, confidence monitors, and foldback displays.
+            Display and video: LED video walls (Unilumin and Absen panels from 1.9mm to 3.9mm pixel pitch), LCD flat screens from 55" to 86", confidence monitors, and foldback displays.
           </p>
           <p className="text-muted-foreground transition-transform duration-300 hover:scale-[1.04] cursor-default">
             Sound and audio: Martin Audio PA systems and L-Acoustics speakers scaled for any venue size, wireless handheld, lapel, and headset microphones (Shure, Sennheiser), digital mixing desks, foldback monitors, and playback systems for background music and walk-in tracks.

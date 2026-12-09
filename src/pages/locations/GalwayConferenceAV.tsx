@@ -60,7 +60,7 @@ const GalwayConferenceAV = () => {
 
           <h2 className="text-2xl font-semibold transition-transform duration-300 hover:scale-[1.05] cursor-default">What Our Galway Conference AV Service Includes</h2>
           <p className="text-muted-foreground transition-transform duration-300 hover:scale-[1.04] cursor-default">
-            Our conference AV provision is tailored to each client's event. A typical Galway conference setup includes radio microphones (lectern, roving handheld, and headset from Shure, Sennheiser, and JTS), PA systems using LD Systems and L-Acoustics components, a digital mixing desk, front lighting for presenter visibility, display screens or projection, confidence monitors, long-range presenter clickers, and an on-site technician throughout the event.
+            Our conference AV provision is tailored to each client's event. A typical Galway conference setup includes radio microphones (lectern, roving handheld, and headset from Shure, Sennheiser, and JTS), PA systems using LD Systems and L-Acoustics components, a digital mixing desk, front lighting for presenter visibility, display screens or an LED wall, confidence monitors, long-range presenter clickers, and an on-site technician throughout the event.
           </p>
           <p className="text-muted-foreground transition-transform duration-300 hover:scale-[1.04] cursor-default">
             For larger Galway conferences, we add livestreaming capability for hybrid event delivery, IMAG camera feeds for audience screens, and multi-room audio distribution for events with breakout sessions. Whether your conference is a 40-person training day at The Connacht Hotel or an 800-delegate event at Clayton Hotel Galway, we scale the equipment and technical support to match.

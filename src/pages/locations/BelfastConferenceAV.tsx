@@ -60,7 +60,7 @@ const BelfastConferenceAV = () => {
 
           <h2 className="text-2xl font-semibold transition-transform duration-300 hover:scale-[1.05] cursor-default">What Our Belfast Conference AV Service Includes</h2>
           <p className="text-muted-foreground transition-transform duration-300 hover:scale-[1.04] cursor-default">
-            Our conference AV service covers everything needed for a professional event: radio microphones (lectern, roving, and headset from Shure, Sennheiser, and JTS), PA systems with LD Systems and L-Acoustics components, digital mixing desks, front lighting for presenter visibility and camera feeds, display screens or projection, confidence monitors, long-range presenter clickers, and on-site technicians.
+            Our conference AV service covers everything needed for a professional event: radio microphones (lectern, roving, and headset from Shure, Sennheiser, and JTS), PA systems with LD Systems and L-Acoustics components, digital mixing desks, front lighting for presenter visibility and camera feeds, display screens or an LED wall, confidence monitors, long-range presenter clickers, and on-site technicians.
           </p>
           <p className="text-muted-foreground transition-transform duration-300 hover:scale-[1.04] cursor-default">
             For larger Belfast conferences, we provide livestreaming capability for hybrid events, IMAG camera feeds, and multi-room audio distribution. ICC Belfast's 75,000+ square feet of event space can accommodate complex multi-room configurations, and our technical team has experience managing AV across large-scale conference setups.
