@@ -71,6 +71,7 @@ const AdminGalleryBulk = lazy(() => import("./pages/admin/AdminGalleryBulk"));
 const AdminSeo = lazy(() => import("./pages/admin/AdminSeo"));
 const AdminContent = lazy(() => import("./pages/admin/Content"));
 const AdminTestimonials = lazy(() => import("./pages/admin/Testimonials"));
+const AdminQuotes = lazy(() => import("./pages/admin/Quotes"));
 const AdminLibrary = lazy(() => import("./pages/admin/Library"));
 const AdminCategories = lazy(() => import("./pages/admin/Categories"));
 const AdminImages = lazy(() => import("./pages/admin/Images"));
@@ -202,6 +203,7 @@ function AppRoutes() {
       <Route path="/admin/seo" element={<AdminRoute><Suspense fallback={null}><AdminSeo /></Suspense></AdminRoute>} />
       <Route path="/admin/content" element={<AdminRoute><Suspense fallback={null}><AdminContent /></Suspense></AdminRoute>} />
       <Route path="/admin/testimonials" element={<AdminRoute><Suspense fallback={null}><AdminTestimonials /></Suspense></AdminRoute>} />
+      <Route path="/admin/enquiries" element={<AdminRoute><Suspense fallback={null}><AdminQuotes /></Suspense></AdminRoute>} />
       <Route path="/admin/library" element={<AdminRoute><Suspense fallback={null}><AdminLibrary /></Suspense></AdminRoute>} />
       <Route path="/admin/categories" element={<AdminRoute><Suspense fallback={null}><AdminCategories /></Suspense></AdminRoute>} />
       <Route path="/admin/images" element={<AdminRoute><Suspense fallback={null}><AdminImages /></Suspense></AdminRoute>} />

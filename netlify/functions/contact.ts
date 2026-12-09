@@ -1,6 +1,8 @@
 import type { Handler } from "@netlify/functions";
+import { randomUUID } from "node:crypto";
 import nodemailer from "nodemailer";
 import { detectAiSource } from "../../src/lib/aiSource";
+import { enquiryStore, markEnquiryEmail, saveEnquiry } from "../../src/lib/enquiryStore";
 
 const rateLimitStore = new Map<string, { count: number; resetTime: number }>();
 const RATE_LIMIT_WINDOW = 60 * 60 * 1000;
@@ -149,6 +151,47 @@ export const handler: Handler = async (event) => {
     // depend on what the browser sent.
     const aiSource = detectAiSource([referrer, firstReferrer], utmSource);
 
+    // Saved before the email is tried, so a mail fault cannot lose the enquiry
+    // (owner, 9 Dec 2026). A fault in saving never stops the email.
+    const enquiryId = randomUUID();
+    const store = enquiryStore(process.env.VITE_SUPABASE_URL, process.env.VITE_SUPABASE_PUBLISHABLE_KEY);
+    const saved = store
+      ? await saveEnquiry(store, {
+          id: enquiryId,
+          name,
+          email,
+          phone,
+          company,
+          event_date: eventDateTbc ? "Not confirmed yet" : eventDate,
+          event_type: eventType,
+          venue,
+          audience_size: audienceSize,
+          services: servicesNeeded.split(/,\s*/).filter(Boolean),
+          budget_range: budgetRange,
+          message,
+          details: {
+            contact_preference: contactPreference,
+            decision_deadline: decisionDeadline,
+            lead_source: leadSource,
+            form_context: formContext,
+            human_check: humanCheck,
+            ai_source: aiSource,
+            landing_page: landingPage,
+            referrer,
+            first_landing_page: firstLandingPage,
+            first_referrer: firstReferrer,
+            first_touch_at: firstTouchAt,
+            utm_source: utmSource,
+            utm_medium: utmMedium,
+            utm_campaign: utmCampaign,
+            utm_content: utmContent,
+            utm_term: utmTerm,
+            gclid,
+            msclkid,
+          },
+        })
+      : false;
+
     const transporter = nodemailer.createTransport({
       host: process.env.SMTP_HOST,
       port: parseInt(process.env.SMTP_PORT || "587"),
@@ -172,6 +215,7 @@ export const handler: Handler = async (event) => {
       ...optional("Quote / Decision Deadline", decisionDeadline), ...optional("Stated Lead Source", leadSource),
       ...(aiSource ? [["AI source", aiSource]] : []),
       ["Human check", humanCheck],
+      ["Saved on website", saved ? "Yes (admin, Website enquiries)" : "No, this email is the only copy"],
       ["Form Context", formContext], ["Submitting Page", display(landingPage, "Unavailable")],
       ["Referrer", display(referrer, "Unavailable")], ["First Landing Page", display(firstLandingPage, "Unavailable")],
       ["First Referrer", display(firstReferrer, "Unavailable")], ["First Touch At", display(firstTouchAt, "Unavailable")],
@@ -195,14 +239,22 @@ export const handler: Handler = async (event) => {
       "", "Event Details:", message,
     ].join("\n");
 
-    await transporter.sendMail({
-      from: process.env.EMAIL_FROM,
-      to: process.env.EMAIL_TO,
-      subject: `New Enquiry from ${name || "a website visitor"}${eventType || servicesNeeded ? ` — ${eventType || servicesNeeded}` : ""}${unverified ? " (human check not passed)" : ""}`,
-      text: textContent,
-      html: htmlContent,
-      ...(email ? { replyTo: email } : {}),
-    });
+    try {
+      await transporter.sendMail({
+        from: process.env.EMAIL_FROM,
+        to: process.env.EMAIL_TO,
+        subject: `New Enquiry from ${name || "a website visitor"}${eventType || servicesNeeded ? ` — ${eventType || servicesNeeded}` : ""}${unverified ? " (human check not passed)" : ""}`,
+        text: textContent,
+        html: htmlContent,
+        ...(email ? { replyTo: email } : {}),
+      });
+    } catch (error) {
+      // The visitor is still told it failed, so they phone or email instead;
+      // the saved copy is marked so the admin page shows it was never emailed.
+      if (store && saved) await markEnquiryEmail(store, enquiryId, false);
+      throw error;
+    }
+    if (store && saved) await markEnquiryEmail(store, enquiryId, true);
 
     return { statusCode: 200, body: JSON.stringify({ success: true }) };
   } catch (error) {
