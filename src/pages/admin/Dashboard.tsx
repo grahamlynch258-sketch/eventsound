@@ -1,4 +1,7 @@
 import { useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { EMAIL_FLAG_SINCE, SETTLE_MS } from "@/lib/enquiryList";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Image,
@@ -9,12 +12,28 @@ import {
   Tag,
   Images,
   Briefcase,
-  Newspaper
+  Newspaper,
+  Inbox
 } from "lucide-react";
 import { PublishSiteCard } from "@/components/admin/PublishSiteCard";
 
 const Dashboard = () => {
   const navigate = useNavigate();
+
+  // Website enquiries nobody has dealt with yet whose email failed, or was
+  // never confirmed (the same rule as needsAttention in enquiryList.ts).
+  // Zero is also the answer when the email flag is not in the database yet.
+  const { data: notEmailed = 0 } = useQuery({
+    queryKey: ["admin-enquiries-not-emailed"],
+    queryFn: async () => {
+      const open = () => supabase.from("quote_submissions").select("id", { count: "exact", head: true }).eq("status", "new");
+      const [failed, unconfirmed] = await Promise.all([
+        open().eq("email_sent", false),
+        open().is("email_sent", null).gte("created_at", EMAIL_FLAG_SINCE).lt("created_at", new Date(Date.now() - SETTLE_MS).toISOString()),
+      ]);
+      return (failed.error ? 0 : failed.count ?? 0) + (unconfirmed.error ? 0 : unconfirmed.count ?? 0);
+    },
+  });
 
   return (
     <div className="container mx-auto p-6">
@@ -26,6 +45,28 @@ const Dashboard = () => {
       <PublishSiteCard />
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {/* Website enquiries Card */}
+        <Card
+          className={`cursor-pointer hover:shadow-lg transition-shadow bg-gradient-to-br ${notEmailed > 0 ? "from-red-50 to-red-100 ring-2 ring-red-500" : "from-teal-50 to-teal-100"}`}
+          onClick={() => navigate("/admin/enquiries")}
+        >
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium text-gray-800">Website enquiries</CardTitle>
+            <Inbox className={`h-4 w-4 ${notEmailed > 0 ? "text-red-600" : "text-teal-600"}`} />
+          </CardHeader>
+          <CardContent>
+            {notEmailed > 0 ? (
+              <p className="text-xs font-semibold text-red-700">
+                {notEmailed} new {notEmailed === 1 ? "enquiry" : "enquiries"} may never have reached your inbox. Open this list.
+              </p>
+            ) : (
+              <p className="text-xs text-muted-foreground">
+                Every enquiry sent through the website form, saved even if its email fails
+              </p>
+            )}
+          </CardContent>
+        </Card>
+
         {/* Gallery Card */}
         <Card 
           className="cursor-pointer hover:shadow-lg transition-shadow bg-gradient-to-br from-blue-50 to-blue-100"

@@ -454,7 +454,9 @@ export type Database = {
           budget_range: string | null
           company: string | null
           created_at: string
+          details: Json
           email: string
+          email_sent: boolean | null
           event_date: string | null
           event_type: string | null
           id: string
@@ -471,7 +473,9 @@ export type Database = {
           budget_range?: string | null
           company?: string | null
           created_at?: string
+          details?: Json
           email: string
+          email_sent?: boolean | null
           event_date?: string | null
           event_type?: string | null
           id?: string
@@ -488,7 +492,9 @@ export type Database = {
           budget_range?: string | null
           company?: string | null
           created_at?: string
+          details?: Json
           email?: string
+          email_sent?: boolean | null
           event_date?: string | null
           event_type?: string | null
           id?: string
@@ -745,6 +751,10 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      mark_quote_email: {
+        Args: { p_id: string; p_sent: boolean }
+        Returns: undefined
       }
       reject_blog_post: {
         Args: { _post_id: string; _reason?: string }
