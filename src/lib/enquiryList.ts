@@ -23,16 +23,33 @@ export interface SavedEnquiry {
 
 export type EmailState = "sent" | "failed" | "unknown" | "not_recorded";
 
+// The form began recording whether each email went on this day. A row from
+// before it has no answer and never will, so it is not shown as a problem.
+export const EMAIL_FLAG_SINCE = "2026-12-09T00:00:00Z";
+
 // The form sets the flag within seconds. A row still without one after this
 // long means the function stopped before it could say whether the email went.
-const SETTLE_MS = 2 * 60 * 1000;
+export const SETTLE_MS = 2 * 60 * 1000;
 
 export function emailState(row: Pick<SavedEnquiry, "email_sent" | "created_at">, now: number): EmailState {
   // No such column yet: nothing can be said, so nothing is shown.
   if (row.email_sent === undefined) return "not_recorded";
   if (row.email_sent === true) return "sent";
   if (row.email_sent === false) return "failed";
-  return now - new Date(row.created_at).getTime() > SETTLE_MS ? "unknown" : "not_recorded";
+  const created = new Date(row.created_at).getTime();
+  if (!(created >= new Date(EMAIL_FLAG_SINCE).getTime())) return "not_recorded";
+  return now - created > SETTLE_MS ? "unknown" : "not_recorded";
+}
+
+/** True for an enquiry nobody has dealt with whose email failed or was never confirmed. */
+export function needsAttention(row: Pick<SavedEnquiry, "email_sent" | "created_at" | "status">, now: number): boolean {
+  const state = emailState(row, now);
+  return row.status === "new" && (state === "failed" || state === "unknown");
+}
+
+/** An address safe to put in a mailto link: one address, nothing that adds headers. */
+export function mailtoAddress(email: string): string | null {
+  return /^[^\s@?&#%,;<>]+@[^\s@?&#%,;<>]+$/.test(email) ? email : null;
 }
 
 const SOURCE_LABELS: [string, string][] = [

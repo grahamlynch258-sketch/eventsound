@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { EMAIL_FLAG_SINCE, SETTLE_MS } from "@/lib/enquiryList";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Image,
@@ -19,17 +20,18 @@ import { PublishSiteCard } from "@/components/admin/PublishSiteCard";
 const Dashboard = () => {
   const navigate = useNavigate();
 
-  // Website enquiries whose email failed and that nobody has dealt with yet.
+  // Website enquiries nobody has dealt with yet whose email failed, or was
+  // never confirmed (the same rule as needsAttention in enquiryList.ts).
   // Zero is also the answer when the email flag is not in the database yet.
   const { data: notEmailed = 0 } = useQuery({
     queryKey: ["admin-enquiries-not-emailed"],
     queryFn: async () => {
-      const { count, error } = await supabase
-        .from("quote_submissions")
-        .select("id", { count: "exact", head: true })
-        .eq("email_sent", false)
-        .eq("status", "new");
-      return error ? 0 : count ?? 0;
+      const open = () => supabase.from("quote_submissions").select("id", { count: "exact", head: true }).eq("status", "new");
+      const [failed, unconfirmed] = await Promise.all([
+        open().eq("email_sent", false),
+        open().is("email_sent", null).gte("created_at", EMAIL_FLAG_SINCE).lt("created_at", new Date(Date.now() - SETTLE_MS).toISOString()),
+      ]);
+      return (failed.error ? 0 : failed.count ?? 0) + (unconfirmed.error ? 0 : unconfirmed.count ?? 0);
     },
   });
 
@@ -55,7 +57,7 @@ const Dashboard = () => {
           <CardContent>
             {notEmailed > 0 ? (
               <p className="text-xs font-semibold text-red-700">
-                {notEmailed} new {notEmailed === 1 ? "enquiry was" : "enquiries were"} never emailed to you. Open this list.
+                {notEmailed} new {notEmailed === 1 ? "enquiry" : "enquiries"} may never have reached your inbox. Open this list.
               </p>
             ) : (
               <p className="text-xs text-muted-foreground">

@@ -11,6 +11,14 @@ ALTER TABLE public.quote_submissions
   -- (the function stopped before it could say, or the row predates this column).
   ADD COLUMN IF NOT EXISTS email_sent boolean;
 
+-- Anyone may still add an enquiry, but only as a fresh one: status "new" and no
+-- email flag. Without this, a row posted straight to the database with the
+-- site's public key could carry email_sent = false and raise a false "never
+-- emailed" alarm on the admin dashboard.
+DROP POLICY IF EXISTS "Anyone can submit quotes" ON public.quote_submissions;
+CREATE POLICY "Anyone can submit quotes" ON public.quote_submissions
+  FOR INSERT WITH CHECK (status = 'new' AND email_sent IS NULL);
+
 -- The form uses the site's public key, which may add a row but not change one.
 -- This lets it set the email flag once, on a row it has just added and whose
 -- random id only it knows.

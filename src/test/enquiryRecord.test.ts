@@ -1,32 +1,39 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { sendMail } = vi.hoisted(() => ({
-  sendMail: vi.fn().mockResolvedValue({ messageId: "mock-message" }),
-}));
+const { sendMail, createTransport } = vi.hoisted(() => {
+  const sendMail = vi.fn().mockResolvedValue({ messageId: "mock-message" });
+  return { sendMail, createTransport: vi.fn((_options: Record<string, unknown>) => ({ sendMail })) };
+});
 
 vi.mock("nodemailer", () => ({
-  default: {
-    createTransport: () => ({ sendMail }),
-  },
+  default: { createTransport },
 }));
 
 import { handler } from "../../netlify/functions/contact";
-import { describeSource, emailState, monthlyCounts } from "@/lib/enquiryList";
+import { describeSource, emailState, mailtoAddress, monthlyCounts, needsAttention } from "@/lib/enquiryList";
 
 type Call = { url: string; body: Record<string, unknown>; headers: Record<string, string> };
 
-// A stand-in for the site's database. `answer` decides the HTTP status for each call.
-function database(answer: (call: Call, index: number) => number | Error = () => 201) {
+// What PostgREST really answers when a column in the row does not exist.
+const NO_DETAILS_COLUMN = JSON.stringify({ code: "PGRST204", details: null, hint: null, message: "Could not find the 'details' column of 'quote_submissions' in the schema cache" });
+
+// A stand-in for the site's database. `answer` decides each call's HTTP status
+// (or throws, or never answers: "hang" waits until the caller gives up).
+function database(answer: (call: Call, index: number) => number | Error | "hang" | { status: number; text: string } = () => 201) {
   const calls: Call[] = [];
   const order: string[] = [];
-  vi.stubGlobal("fetch", vi.fn(async (url: string, init: { body: string; headers: Record<string, string> }) => {
+  vi.stubGlobal("fetch", vi.fn(async (url: string, init: { body: string; headers: Record<string, string>; signal?: AbortSignal }) => {
     if (String(url).includes("challenges.cloudflare.com")) return { json: async () => ({ success: true }) };
     const call = { url: String(url), body: JSON.parse(init.body), headers: init.headers };
     calls.push(call);
     order.push(call.url.includes("/rpc/") ? "mark" : "save");
     const result = answer(call, calls.length - 1);
     if (result instanceof Error) throw result;
-    return { status: result };
+    if (result === "hang") {
+      return new Promise((_resolve, reject) => init.signal?.addEventListener("abort", () => reject(new Error("aborted"))));
+    }
+    const reply = typeof result === "number" ? { status: result, text: "" } : result;
+    return { status: reply.status, text: async () => reply.text };
   }));
   return { calls, order };
 }
@@ -51,12 +58,14 @@ describe("keeping a copy of every website enquiry", () => {
   beforeEach(() => {
     sendMail.mockReset();
     sendMail.mockResolvedValue({ messageId: "mock-message" });
+    createTransport.mockClear();
     vi.stubEnv("VITE_SUPABASE_URL", "https://db.example.test/");
     vi.stubEnv("VITE_SUPABASE_PUBLISHABLE_KEY", "public-key");
   });
   afterEach(() => {
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
+    vi.useRealTimers();
   });
 
   it("saves the enquiry before emailing it, then records that the email went", async () => {
@@ -115,7 +124,7 @@ describe("keeping a copy of every website enquiry", () => {
     const result = await post("203.0.113.82", enquiry);
     expect(result.statusCode).toBe(200);
     expect(sendMail).toHaveBeenCalledOnce();
-    expect(sendMail.mock.calls[0][0].text).toContain("Saved on website: No, this email is the only copy");
+    expect(sendMail.mock.calls[0][0].text).toContain("Saved on website: Not confirmed, treat this email as the only copy");
     // Nothing was saved, so there is nothing to mark.
     expect(db.order).toEqual(["save"]);
   });
@@ -129,7 +138,7 @@ describe("keeping a copy of every website enquiry", () => {
   });
 
   it("saves the basic fields when the database has no details column yet", async () => {
-    const db = database((call) => (call.url.endsWith("/quote_submissions") && "details" in call.body ? 400 : 201));
+    const db = database((call) => (call.url.endsWith("/quote_submissions") && "details" in call.body ? { status: 400, text: NO_DETAILS_COLUMN } : 201));
     const result = await post("203.0.113.84", enquiry);
     expect(result.statusCode).toBe(200);
     expect(db.order).toEqual(["save", "save", "mark"]);
@@ -137,6 +146,62 @@ describe("keeping a copy of every website enquiry", () => {
     expect(db.calls[1].body.id).toBe(db.calls[0].body.id);
     expect(db.calls[1].body.message).toBe("Five-piece band\nin a marquee");
     expect(sendMail.mock.calls[0][0].text).toContain("Saved on website: Yes");
+  });
+
+  it("does not try again when the database refuses the row for another reason", async () => {
+    const db = database(() => ({ status: 400, text: JSON.stringify({ code: "22P02", message: "invalid input syntax" }) }));
+    expect((await post("203.0.113.91", enquiry)).statusCode).toBe(200);
+    expect(db.order).toEqual(["save"]);
+    expect(sendMail).toHaveBeenCalledOnce();
+  });
+
+  it("gives up on a database that does not answer and still emails the enquiry within two seconds", async () => {
+    vi.useFakeTimers();
+    const db = database(() => "hang");
+    const sending = post("203.0.113.92", enquiry);
+    await vi.advanceTimersByTimeAsync(1_900);
+    expect(sendMail).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(200);
+    expect((await sending).statusCode).toBe(200);
+    expect(sendMail).toHaveBeenCalledOnce();
+    expect(db.order).toEqual(["save"]);
+  });
+
+  it("shares one two-second limit between the first save and the retry", async () => {
+    vi.useFakeTimers();
+    // The first answer comes back fast with "no details column"; the retry hangs.
+    const db = database((call) => ("details" in call.body ? { status: 400, text: NO_DETAILS_COLUMN } : "hang"));
+    const sending = post("203.0.113.93", enquiry);
+    await vi.advanceTimersByTimeAsync(2_100);
+    expect((await sending).statusCode).toBe(200);
+    expect(db.order).toEqual(["save", "save"]);
+    expect(sendMail).toHaveBeenCalledOnce();
+  });
+
+  it("answers the visitor within a second of the email going, even if recording the result hangs", async () => {
+    vi.useFakeTimers();
+    database((call) => (call.url.includes("/rpc/") ? "hang" : 201));
+    const sending = post("203.0.113.94", enquiry);
+    await vi.advanceTimersByTimeAsync(1_100);
+    expect((await sending).statusCode).toBe(200);
+  });
+
+  it("gives the mail server a few seconds at each step, so a hung server fails in time to be recorded", async () => {
+    database();
+    await post("203.0.113.95", enquiry);
+    const options = createTransport.mock.calls[0][0];
+    for (const step of ["connectionTimeout", "greetingTimeout", "socketTimeout"]) {
+      expect(options[step]).toBeGreaterThan(0);
+      expect(options[step]).toBeLessThanOrEqual(4_000);
+    }
+  });
+
+  it("saves nothing once a visitor is over the hourly limit", async () => {
+    const db = database();
+    const results = [];
+    for (let i = 0; i < 6; i++) results.push((await post("203.0.113.96", enquiry)).statusCode);
+    expect(results).toEqual([200, 200, 200, 200, 200, 429]);
+    expect(db.order.filter((step) => step === "save")).toHaveLength(5);
   });
 
   it("delivers the enquiry even if recording the email result fails", async () => {
@@ -190,6 +255,29 @@ describe("the admin list of saved enquiries", () => {
     expect(emailState({ email_sent: null, created_at: "2026-12-09T11:59:30Z" }, now)).toBe("not_recorded");
     // The database has no email flag yet.
     expect(emailState({ created_at: "2026-12-09T11:00:00Z" }, now)).toBe("not_recorded");
+    // A row from before the form recorded this has no answer and is not a problem.
+    expect(emailState({ email_sent: null, created_at: "2026-02-20T11:00:00Z" }, now)).toBe("not_recorded");
+  });
+
+  it("raises the alarm for a new enquiry whose email failed or was never confirmed, and for nothing else", () => {
+    const old = "2026-12-09T11:00:00Z";
+    expect(needsAttention({ email_sent: false, created_at: old, status: "new" }, now)).toBe(true);
+    expect(needsAttention({ email_sent: null, created_at: old, status: "new" }, now)).toBe(true);
+    expect(needsAttention({ email_sent: true, created_at: old, status: "new" }, now)).toBe(false);
+    // Dealt with.
+    expect(needsAttention({ email_sent: false, created_at: old, status: "contacted" }, now)).toBe(false);
+    // Still on its way, before the flag existed, or no flag in the database.
+    expect(needsAttention({ email_sent: null, created_at: "2026-12-09T11:59:30Z", status: "new" }, now)).toBe(false);
+    expect(needsAttention({ email_sent: null, created_at: "2026-02-20T11:00:00Z", status: "new" }, now)).toBe(false);
+    expect(needsAttention({ created_at: old, status: "new" }, now)).toBe(false);
+  });
+
+  it("only links an email address that cannot carry extra recipients", () => {
+    expect(mailtoAddress("laura@example.ie")).toBe("laura@example.ie");
+    expect(mailtoAddress("a@b.ie?cc=x@evil.ie")).toBeNull();
+    expect(mailtoAddress("a@b.ie,x@y.ie")).toBeNull();
+    expect(mailtoAddress("a@b.ie%0Abcc")).toBeNull();
+    expect(mailtoAddress("")).toBeNull();
   });
 
   it("lists where an enquiry came from, leaving blanks and odd values out", () => {

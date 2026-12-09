@@ -5,7 +5,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { AlertTriangle, ArrowLeft, Mail, Phone, Calendar, MapPin, Users, DollarSign, Clock } from "lucide-react";
 import { Link } from "react-router-dom";
 import { format } from "date-fns";
-import { describeSource, emailState, monthlyCounts, type SavedEnquiry } from "@/lib/enquiryList";
+import { describeSource, emailState, mailtoAddress, monthlyCounts, needsAttention, type SavedEnquiry } from "@/lib/enquiryList";
 
 const statusColors: Record<string, string> = {
   new: "bg-accent/10 text-accent",
@@ -53,7 +53,7 @@ export default function AdminQuotes() {
 
   const now = Date.now();
   const months = monthlyCounts(quotes ?? []);
-  const notEmailed = (quotes ?? []).filter((q) => emailState(q, now) === "failed" && q.status === "new").length;
+  const notEmailed = (quotes ?? []).filter((q) => needsAttention(q, now)).length;
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -71,8 +71,8 @@ export default function AdminQuotes() {
           <div className="mb-6 flex items-start gap-3 rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-sm" role="alert">
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
             <p>
-              <strong>{notEmailed} new {notEmailed === 1 ? "enquiry was" : "enquiries were"} never emailed to you.</strong>{" "}
-              They are marked in red below. Reply to them from here, then set them to "contacted".
+              <strong>{notEmailed} new {notEmailed === 1 ? "enquiry" : "enquiries"} may never have reached your inbox.</strong>{" "}
+              {notEmailed === 1 ? "It is" : "They are"} marked "Email NOT sent" or "Email not confirmed" below. Check your inbox, reply from here if it is not there, then set {notEmailed === 1 ? "it" : "them"} to "contacted".
             </p>
           </div>
         )}
@@ -97,7 +97,7 @@ export default function AdminQuotes() {
               const state = emailState(q, now);
               const source = describeSource(q.details);
               return (
-                <div key={q.id} className={`rounded-lg border bg-card p-5 ${state === "failed" ? "border-destructive/60" : "border-border/50"}`}>
+                <div key={q.id} className={`rounded-lg border bg-card p-5 ${state === "failed" ? "border-destructive/60" : state === "unknown" ? "border-amber-500/60" : "border-border/50"}`}>
                   <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
                     <div>
                       <div className="flex flex-wrap items-center gap-2 mb-1">
@@ -133,11 +133,13 @@ export default function AdminQuotes() {
                   </div>
 
                   <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4 text-sm mb-4">
-                    {q.email && (
+                    {q.email && (mailtoAddress(q.email) ? (
                       <a href={`mailto:${q.email}`} className="flex items-center gap-2 text-muted-foreground hover:text-foreground break-all">
                         <Mail className="h-4 w-4 shrink-0" /> {q.email}
                       </a>
-                    )}
+                    ) : (
+                      <div className="flex items-center gap-2 text-muted-foreground break-all"><Mail className="h-4 w-4 shrink-0" /> {q.email}</div>
+                    ))}
                     {q.phone && (
                       <a href={`tel:${q.phone.replace(/\s+/g, "")}`} className="flex items-center gap-2 text-muted-foreground hover:text-foreground">
                         <Phone className="h-4 w-4 shrink-0" /> {q.phone}

@@ -13,6 +13,8 @@ const MAX_MESSAGE_LENGTH = 8_000;
 // An enquiry whose human check did not pass is still accepted (see the
 // handler), but only from a page that was open at least this long.
 const MIN_UNVERIFIED_FORM_MS = 3_000;
+// How long the mail server may take to connect, to greet, or to stay silent.
+const MAIL_STEP_TIMEOUT_MS = 4_000;
 
 function checkRateLimit(ip: string): boolean {
   const now = Date.now();
@@ -197,6 +199,13 @@ export const handler: Handler = async (event) => {
       port: parseInt(process.env.SMTP_PORT || "587"),
       secure: false,
       auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+      // A mail server that hangs must fail here, while there is still time to
+      // mark the saved copy "not emailed" and tell the visitor. Left at
+      // nodemailer's defaults (30 seconds and more) the function was simply
+      // stopped mid-wait and nothing recorded the failure.
+      connectionTimeout: MAIL_STEP_TIMEOUT_MS,
+      greetingTimeout: MAIL_STEP_TIMEOUT_MS,
+      socketTimeout: MAIL_STEP_TIMEOUT_MS,
     });
 
     const display = (value: string, fallback = "Not provided") => value || fallback;
@@ -215,7 +224,7 @@ export const handler: Handler = async (event) => {
       ...optional("Quote / Decision Deadline", decisionDeadline), ...optional("Stated Lead Source", leadSource),
       ...(aiSource ? [["AI source", aiSource]] : []),
       ["Human check", humanCheck],
-      ["Saved on website", saved ? "Yes (admin, Website enquiries)" : "No, this email is the only copy"],
+      ["Saved on website", saved ? "Yes (admin, Website enquiries)" : "Not confirmed, treat this email as the only copy"],
       ["Form Context", formContext], ["Submitting Page", display(landingPage, "Unavailable")],
       ["Referrer", display(referrer, "Unavailable")], ["First Landing Page", display(firstLandingPage, "Unavailable")],
       ["First Referrer", display(firstReferrer, "Unavailable")], ["First Touch At", display(firstTouchAt, "Unavailable")],
