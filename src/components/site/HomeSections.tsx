@@ -113,7 +113,6 @@ export function HomeProof() {
         ))}
       </ul>
       <p className="mx-auto mt-6 max-w-4xl text-center text-sm text-muted-foreground">
-        {homeProof.clients}{" "}
         <Link to="/case-studies/" className="font-semibold text-accent hover:underline">See all case studies</Link>
       </p>
     </section>
