@@ -21,7 +21,7 @@ const read = (file: string) => readFileSync(resolve(process.cwd(), file), "utf-8
 const allCopy = [
   homeIntro.heading, ...homeIntro.paragraphs,
   homeEventTypes.heading, homeEventTypes.intro, ...homeEventTypes.items.flatMap((i) => [i.title, i.text]),
-  homeProof.heading, homeProof.intro, homeProof.clients, ...homeProof.items.flatMap((i) => [i.title, i.where, i.text]),
+  homeProof.heading, homeProof.intro, ...homeProof.items.flatMap((i) => [i.title, i.where, i.text]),
   homeCoverage.heading, ...homeCoverage.paragraphs,
   homeProcess.heading, ...homeProcess.steps.flatMap((s) => [s.title, s.text]),
   ...homeFaqs.flatMap((f) => [f.question, f.answer]),
@@ -47,12 +47,10 @@ describe("homepage copy", () => {
     expect(allCopy).not.toMatch(/\bISO\b|award-winning/i);
   });
 
-  it("only names cities, clients and events that are in the facts file", () => {
+  it("only names cities and events that are in the facts file", () => {
     for (const city of servedCities) expect(facts, city).toContain(city);
-    for (const client of ["Fingal County Council", "Louth County Council", "Local Enterprise Office Louth", "Škoda Ireland"]) {
-      expect(facts, client).toContain(client);
-      expect(homeProof.clients).toContain(client);
-    }
+    // Graham, 10 Dec 2026: no client list on the home page.
+    expect(allCopy).not.toMatch(/Clients include/i);
     for (const event of ["Swords Castle Summer Concerts", "Beta Festival", "School Summit", "PRISM Immersive Technology Summit", "Explore Fingal launch"]) {
       expect(facts, event).toContain(event);
     }

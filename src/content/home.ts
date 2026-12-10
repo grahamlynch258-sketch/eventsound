@@ -94,7 +94,7 @@ export const homeEventTypes: { kicker: string; heading: string; intro: string; i
 
 export type HomeProofItem = { key: string; title: string; where: string; text: string; href: string };
 
-export const homeProof: { kicker: string; heading: string; intro: string; items: HomeProofItem[]; clients: string } = {
+export const homeProof: { kicker: string; heading: string; intro: string; items: HomeProofItem[] } = {
   kicker: "Recent Work",
   heading: "Events we have delivered",
   intro: "A few of the productions the team has built and operated.",
@@ -135,7 +135,6 @@ export const homeProof: { kicker: string; heading: string; intro: string; items:
       href: "/case-studies/explore-fingal-destination-tourism-brand-launch-full-event-production-at-the-grand-hotel-malahide/",
     },
   ],
-  clients: "Clients include Fingal County Council, Louth County Council, Local Enterprise Office Louth and Škoda Ireland.",
 };
 
 export const homeCoverage = {
