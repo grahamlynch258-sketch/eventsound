@@ -75,6 +75,12 @@ const DublinLedWalls = () => {
             For large-scale corporate events, product launches, and gala dinners at venues like the Convention Centre Dublin, Croke Park, or the RDS, we regularly deploy screens of 30 to 70 square metres with full custom AV switching, IMAG camera feeds, and bespoke content designed for ultra-wide display ratios. Our largest Dublin installations have reached 70 square metres of continuous LED wall with multi-source content management.
           </p>
 
+          <p className="text-muted-foreground transition-transform duration-300 hover:scale-[1.04] cursor-default">
+            Not every Dublin event needs a full wall. For breakout rooms, sponsor displays and reception areas, our{" "}
+            <Link to="/services/led-screen-hire/" className="text-accent hover:underline">LED screen and TV hire</Link>{" "}
+            service supplies individual screens from 43 to 98 inches on floor stands, table mounts or wall brackets.
+          </p>
+
           <h2 className="text-2xl font-semibold transition-transform duration-300 hover:scale-[1.05] cursor-default">LED Wall Pricing</h2>
           <p className="text-muted-foreground transition-transform duration-300 hover:scale-[1.04] cursor-default">
             LED wall hire in Dublin starts from €125 per square metre per day for dry hire of P3 panels. Final pricing depends on the pixel pitch selected (2.6mm for fine indoor detail, up to 3.9mm for outdoor brightness), total screen area, installation complexity, and whether you require content creation or on-site technical support. Curved configurations and custom aspect ratios may affect pricing.

@@ -59,4 +59,13 @@ describe("page ownership", () => {
     expect(header).toContain('{ to: "/services/led-screen-hire/", label: "LED Screen & TV Hire"');
     expect(footer).toMatch(/to="\/services\/led-screen-hire\/"[^>]*>LED Screen & TV Hire</);
   });
+
+  it("links the LED screen hire page in the text of every city LED wall page", () => {
+    // Google spread single-screen and TV searches across the city LED wall pages
+    // (Search Console, 21 Dec 2026). Each one hands those searches on in its copy.
+    for (const city of ["Dublin", "Cork", "Galway", "Belfast", "Limerick", "Athalone"]) {
+      const page = read(`src/pages/locations/${city}LedWalls.tsx`);
+      expect(page, city).toMatch(/<Link to="\/services\/led-screen-hire\/"[^>]*>LED screen and TV hire<\/Link>/);
+    }
+  });
 });

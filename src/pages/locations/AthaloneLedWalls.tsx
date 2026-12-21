@@ -76,6 +76,12 @@ const AthaloneLedWalls = () => {
             For major corporate events, we deploy screens of up to 70 square metres with full custom AV switching and bespoke content.
           </p>
 
+          <p className="text-muted-foreground transition-transform duration-300 hover:scale-[1.04] cursor-default">
+            Not every Midlands event needs a full wall. For breakout rooms, sponsor displays and reception areas, our{" "}
+            <Link to="/services/led-screen-hire/" className="text-accent hover:underline">LED screen and TV hire</Link>{" "}
+            service supplies individual screens from 43 to 98 inches on floor stands, table mounts or wall brackets.
+          </p>
+
           <h2 className="text-2xl font-semibold transition-transform duration-300 hover:scale-[1.05] cursor-default">LED Wall Pricing in the Midlands</h2>
           <p className="text-muted-foreground transition-transform duration-300 hover:scale-[1.04] cursor-default">
             LED wall hire in Athlone and the Midlands starts from €125 per square metre per day for dry hire of P3 panels. Contact us to discuss your event requirements and receive a tailored quote.

@@ -76,6 +76,12 @@ const LimerickLedWalls = () => {
             For major corporate events, we deploy screens of up to 70 square metres with custom content and multi-source switching.
           </p>
 
+          <p className="text-muted-foreground transition-transform duration-300 hover:scale-[1.04] cursor-default">
+            Not every Limerick event needs a full wall. For breakout rooms, sponsor displays and reception areas, our{" "}
+            <Link to="/services/led-screen-hire/" className="text-accent hover:underline">LED screen and TV hire</Link>{" "}
+            service supplies individual screens from 43 to 98 inches on floor stands, table mounts or wall brackets.
+          </p>
+
           <h2 className="text-2xl font-semibold transition-transform duration-300 hover:scale-[1.05] cursor-default">LED Wall Pricing in Limerick</h2>
           <p className="text-muted-foreground transition-transform duration-300 hover:scale-[1.04] cursor-default">
             LED wall hire in Limerick starts from €125 per square metre per day for dry hire of P3 panels. Contact us with your event details for an accurate quote based on pixel pitch, screen area, and installation requirements.
